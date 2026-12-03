@@ -97,11 +97,11 @@ Versions at planning time: React 19.3 · Vite 8.4 · React Router 8.5 · MUI 9.6
 
 ### 1.2 Design session, before any UI code (40 min)
 
-- [ ] Re-read the wireframes in `plan.md` §7.
-- [ ] On paper, sketch **Pokédex, Detail and Team**, each for **mobile and desktop** (about 5 minutes each, rough is fine).
-- [ ] Decide on the small details: what a card shows and in which order, what the header shows on mobile, and where the Add button sits.
-- [ ] Check the theme colours in the WebAIM contrast checker: `#CC0000` on white text and `#1D5FA8` on white text should both be ≥ 4.5 : 1.
-- [ ] Photograph the sketches, shrink them to **≤ 300 KB** each, and save them as `docs/wireframes/pokedex.jpg`, `detail.jpg` and `team.jpg`.
+- [x] Re-read the wireframes in `plan.md` §7.
+- [x] On paper, sketch **Pokédex, Detail and Team**, each for **mobile and desktop** (about 5 minutes each, rough is fine).
+- [x] Decide on the small details: what a card shows and in which order, what the header shows on mobile, and where the Add button sits.
+- [x] Check the theme colours in the WebAIM contrast checker: `#CC0000` on white text and `#1D5FA8` on white text should both be ≥ 4.5 : 1.
+- [x] Photograph the sketches, shrink them to **≤ 300 KB** each, and save them as `docs/wireframes/pokedex.jpg`, `detail.jpg` and `team.jpg`.
 
 **Commit:** `Add wireframe sketches`
 

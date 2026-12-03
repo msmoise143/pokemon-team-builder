@@ -55,11 +55,7 @@ Before a playthrough, players like to plan a team of six Pokémon and ask questi
 
 ### Why I picked this idea
 
-- It matches the brief's main focus: **paginated API data, detail fetching, shared state, constraints and visual cards**.
-- The team is **genuinely shared state**. The header (team count), the Pokédex cards, the detail page and the team page all read or change it, so Context + `useReducer` is justified rather than added for show.
-- The **six-member limit** gives the reducer real rules to enforce and test.
-- PokéAPI is free, well documented and needs **no API key**, so there are no secrets, no `.env` file and no backend.
-- I know the subject, so I can tell whether results are correct (for example, Charizard should be 4× weak to Rock).
+- I know and like the subject, so its easy for me to figure out if everything is working or not.
 
 ### Technical decisions considered
 
