@@ -123,9 +123,9 @@ Versions at planning time: React 19.3 · Vite 8.4 · React Router 8.5 · MUI 9.6
 
 ### 1.4 Remove the starter content (20 min)
 
-- [ ] Delete `src/App.css`, `src/index.css` (MUI's `CssBaseline` replaces it), `src/assets/` (including `react.svg`) and `public/vite.svg`, then remove the imports that pointed to them.
-- [ ] Make `App.jsx` return just `<h1>Pokémon Team Builder</h1>` for now.
-- [ ] In `index.html`, set `<html lang="en">`, `<title>Pokémon Team Builder</title>` and a `<meta name="description" …>`, and link a favicon at `/favicon.svg`. Put a simple Poké Ball SVG in `public/favicon.svg` (for example, the `CatchingPokemon` Material icon's path exported as an SVG).
+- [x] Delete `src/App.css`, `src/index.css` (MUI's `CssBaseline` replaces it), `src/assets/` (including `react.svg`) and `public/vite.svg`, then remove the imports that pointed to them.
+- [x] Make `App.jsx` return just `<h1>Pokémon Team Builder</h1>` for now.
+- [x] In `index.html`, set `<html lang="en">`, `<title>Pokémon Team Builder</title>` and a `<meta name="description" …>`, and link a favicon at `/favicon.svg`. Put a simple Poké Ball SVG in `public/favicon.svg` (for example, the `CatchingPokemon` Material icon's path exported as an SVG).
 
 **Commit:** `Remove Vite starter content`
 
