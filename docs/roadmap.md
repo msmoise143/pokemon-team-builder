@@ -131,11 +131,11 @@ Versions at planning time: React 19.3 · Vite 8.4 · React Router 8.5 · MUI 9.6
 
 ### 1.5 Install Material UI (10 min)
 
-- [ ] Install the packages:
+- [x] Install the packages:
   ```bash
   npm i @mui/material @emotion/react @emotion/styled @mui/icons-material @fontsource/roboto
   ```
-- [ ] In `main.jsx`, import `@fontsource/roboto/400.css`, `500.css` and `700.css`.
+- [x] In `main.jsx`, import `@fontsource/roboto/400.css`, `500.css` and `700.css`.
 
 **Commit:** `Install Material UI and Roboto font`
 
