@@ -1,10 +1,11 @@
 import { AppBar, Box, Button, Toolbar, Typography } from '@mui/material';
 import { Link as RouterLink, NavLink, useMatch } from 'react-router';
-import { buttonFace, buttonFaces, colors } from '../../theme/theme.js';
+import { buttonFace, buttonFaces, colors, scanlines } from '../../theme/theme.js';
 
 // Nav buttons: cream, and yellow for the section you're in (the "active" class).
 const navButtonSx = {
   px: { xs: 1.25, sm: 2 },
+  textTransform: 'uppercase', // as in the design; the text itself stays "Pokédex" for screen readers
   '&.active': buttonFace(buttonFaces.yellow),
 };
 
@@ -20,8 +21,7 @@ export default function AppHeader() {
       sx={{
         bgcolor: colors.ink,
         color: colors.cream,
-        // Faint scanlines: a 2 px light line every 4 px.
-        backgroundImage: 'repeating-linear-gradient(180deg, rgba(255,255,255,.05) 0 2px, transparent 2px 4px)',
+        backgroundImage: scanlines(0.05),
         borderBottom: `4px solid ${colors.inkDark}`,
         boxShadow: 'none', // no pixel outline around the bar itself
         // On ink, an ink outline or focus ring would be invisible: recolour them for everything inside.
@@ -39,10 +39,11 @@ export default function AppHeader() {
           component={RouterLink}
           to="/"
           sx={{
-            // Brand (~340 px) + nav (~260 px) + the Day 4 dark-mode button need ~730 px,
-            // so the brand shows from 760 px (the tablet design at 820 px has it).
+            // Measured on the design: brand (342 px) + full nav with team count and dark-mode
+            // button (372 px) + padding ≈ 780 px, so the brand shows from 800 px.
+            // (The tablet design at 820 px has it; phones and small tablets don't.)
             display: 'none',
-            '@media (min-width: 760px)': { display: 'block' },
+            '@media (min-width: 800px)': { display: 'block' },
             color: 'inherit',
             textDecoration: 'none',
             whiteSpace: 'nowrap',

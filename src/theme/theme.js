@@ -43,6 +43,10 @@ export const pixelOutline = (color = `var(--pixel-outline, ${colors.ink})`, widt
     `${width}px 0 0 0 ${color}`,
   ].join(', ');
 
+// Faint horizontal scanlines (a 2 px light line every 4 px), drawn over the header and title strips.
+export const scanlines = (opacity = 0.07) =>
+  `repeating-linear-gradient(180deg, rgba(255,255,255,${opacity}) 0 2px, transparent 2px 4px)`;
+
 // A pixel button face: a light top edge (4 px), the flat face, then a dark bottom edge (6 px).
 export const buttonFace = ({ face, top, bottom, text, textShadow }) => ({
   color: text,
