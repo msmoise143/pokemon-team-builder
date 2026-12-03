@@ -82,12 +82,12 @@ Versions at planning time: React 19.3 · Vite 8.4 · React Router 8.5 · MUI 9.6
   ```
   If `create-vite` asks whether to install and start now, either answer works. Just make sure `npm install` has run.
 - [x] Copy in the planning files: `README.md` → project root (replaces Vite's README), plus `docs/plan.md`, `docs/roadmap.md` and `docs/testing.md`.
-- [ ] Commit **only the docs** first, so the history shows that planning came before code:
+- [x] Commit **only the docs** first, so the history shows that planning came before code:
   ```bash
   git add README.md docs
   git commit -m "Add project plan, roadmap and README outline"
   ```
-- [ ] On GitHub, create a new repository called `pokemon-team-builder`. **Don't** add a README, .gitignore or licence there. Set visibility according to your course's instructions.
+- [x] On GitHub, create a new repository called `pokemon-team-builder`. **Don't** add a README, .gitignore or licence there. Set visibility according to your course's instructions.
   ```bash
   git remote add origin https://github.com/<your-username>/pokemon-team-builder.git
   git push -u origin main
