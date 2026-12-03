@@ -107,7 +107,7 @@ Versions at planning time: React 19.3 · Vite 8.4 · React Router 8.5 · MUI 9.6
 
 ### 1.3 Commit the Vite scaffold (10 min)
 
-- [ ] Open `.gitignore`. Check that it contains `node_modules` and `dist`, then add these lines at the bottom:
+- [x] Open `.gitignore`. Check that it contains `node_modules` and `dist`, then add these lines at the bottom:
   ```gitignore
   # Environment files and test output
   .env
@@ -116,8 +116,8 @@ Versions at planning time: React 19.3 · Vite 8.4 · React Router 8.5 · MUI 9.6
   coverage
   Thumbs.db
   ```
-- [ ] Check that `npm run dev` opens the Vite demo.
-- [ ] Run `git add -A` and then `git status`. **`node_modules/` must not be listed.**
+- [x] Check that `npm run dev` opens the Vite demo.
+- [x] Run `git add -A` and then `git status`. **`node_modules/` must not be listed.**
 
 **Commit:** `Scaffold React app with Vite`
 
