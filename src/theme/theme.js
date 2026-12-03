@@ -28,7 +28,24 @@ const large = { fontSize: '2rem', lineHeight: 1.125 }; // 32 px on 36 px lines
 // so screen readers don't spell "POKÉDEX" out letter by letter.
 const heading = { fontWeight: 700, textTransform: 'uppercase' };
 
-// Pass 1: the tokens (palette, typography, shape).
+// The design's "pixel" outline: four shadows offset up, down, left and right.
+// The corners stay open, which gives the notched pixel-art corners.
+export const pixelOutline = (color = colors.ink, width = 3) =>
+  [
+    `0 -${width}px 0 0 ${color}`,
+    `0 ${width}px 0 0 ${color}`,
+    `-${width}px 0 0 0 ${color}`,
+    `${width}px 0 0 0 ${color}`,
+  ].join(', ');
+
+// A pixel button face: a light top edge (4 px), the flat face, then a dark bottom edge (6 px).
+const buttonFace = ({ face, top, bottom, text, textShadow }) => ({
+  color: text,
+  textShadow: `2px 2px 0 ${textShadow}`,
+  background: `linear-gradient(180deg, ${top} 0 4px, ${face} 4px calc(100% - 6px), ${bottom} calc(100% - 6px))`,
+});
+
+// Pass 1: the tokens (palette, typography, shape, focus ring).
 let theme = createTheme({
   palette: {
     // getContrastText() picks a text colour with at least 4.5 : 1 contrast (WCAG AA).
@@ -62,6 +79,40 @@ let theme = createTheme({
   },
   // Square corners everywhere: the pixel look uses outlines, not rounding.
   shape: { borderRadius: 0 },
+  // One keyboard focus ring for every clickable MUI component (buttons, links, chips, menu items…).
+  focusVisible: { outlineColor: colors.ink, outlineWidth: 3, outlineOffset: 4 },
+});
+
+// Button faces from the design (the Buttons column in docs/design/states.png).
+// Red and yellow come from the palette above, so the theme stays the single source of colours.
+const faces = {
+  red: {
+    face: theme.palette.primary.main,
+    top: theme.palette.primary.light,
+    bottom: theme.palette.primary.dark,
+    text: theme.palette.primary.contrastText,
+    textShadow: '#6E0808',
+  },
+  yellow: {
+    face: theme.palette.accent.main,
+    top: theme.palette.accent.light,
+    bottom: theme.palette.accent.dark,
+    text: theme.palette.accent.contrastText,
+    textShadow: '#F8E8A0',
+  },
+  cream: { face: colors.cream, top: '#FFFFFF', bottom: '#CFC6AA', text: colors.ink, textShadow: '#D6CEB4' },
+  disabled: { face: '#C9CDE0', top: '#E6E8F1', bottom: '#A3A9C4', text: '#3F466E', textShadow: '#E2E4EE' },
+};
+
+// Everything a contained or outlined button shares, given its face colours.
+const pixelButton = (face) => ({
+  ...buttonFace(face),
+  border: 0,
+  // MUI changes the shadow on hover, focus and press, so the outline is repeated for every state.
+  '&, &:hover, &:active, &.Mui-focusVisible, &.Mui-disabled': { boxShadow: pixelOutline() },
+  '&:hover': { filter: 'brightness(1.06)' },
+  '&:active': { transform: 'translateY(2px)' }, // pressed: the button sinks 2 px
+  '&.Mui-disabled': { ...buttonFace(faces.disabled), border: 0, filter: 'none', transform: 'none' },
 });
 
 // Pass 2: global CSS that needs values from pass 1 (here, the breakpoints).
@@ -102,12 +153,54 @@ theme = createTheme(theme, {
           }
         }
 
-        /* A thick, always-visible keyboard focus ring. */
+        /* The same focus ring for plain elements (links, the skip link).
+           MUI components get theirs from the focusVisible option above. */
         :focus-visible {
           outline: 3px solid ${colors.ink};
           outline-offset: 4px;
         }
       `,
+    },
+
+    MuiButton: {
+      defaultProps: {
+        disableElevation: true,
+        // No Material ripple: the pixel look presses down instead,
+        // and keyboard focus stays visible through the focus ring.
+        disableRipple: true,
+      },
+      styleOverrides: {
+        root: {
+          minHeight: 52,
+          padding: '0 20px',
+          gap: 10,
+          whiteSpace: 'nowrap',
+          transition: 'none', // pixel art changes state instantly
+          variants: [
+            // variant="contained" → red (primary) or yellow (color="accent"): the main action.
+            { props: { variant: 'contained', color: 'primary' }, style: pixelButton(faces.red) },
+            { props: { variant: 'contained', color: 'accent' }, style: pixelButton(faces.yellow) },
+            // variant="outlined" → cream: secondary actions ("Remove", "Cancel", nav links).
+            { props: { variant: 'outlined' }, style: pixelButton(faces.cream) },
+            // size="small" keeps the font on its 16 px grid (MUI's default would be 13 px).
+            { props: { size: 'small' }, style: { ...small, minHeight: 36, padding: '0 12px' } },
+          ],
+        },
+      },
+    },
+
+    // Every surface (cards, dialogs, menus, alerts, snackbars) is a cream panel with the pixel outline.
+    MuiPaper: {
+      styleOverrides: {
+        root: {
+          backgroundImage: 'none', // no Material elevation tint
+          border: 0,
+          boxShadow: pixelOutline(),
+        },
+      },
+    },
+    MuiCard: {
+      defaultProps: { variant: 'outlined' },
     },
   },
 });
