@@ -163,35 +163,35 @@ Versions at planning time: React 19.3 · Vite 8.4 · React Router 8.5 · MUI 9.6
 
 **Part 1: tokens, font and background**
 
-- [ ] Swap the font:
+- [x] Swap the font:
   - Run `npm uninstall @fontsource/roboto` and remove the three Roboto imports from `main.jsx`.
   - Add the design's font files as `src/assets/fonts/PixelOperator.woff2` (400) and `PixelOperator-Bold.woff2` (700).
-- [ ] Add the backgrounds as `src/assets/backgrounds/forest.png` and `grass.png`.
-- [ ] `src/theme/typeColors.js`: export an object with the 18 type colours (the table in `plan.md` §7; the design uses the same values).
-- [ ] `src/theme/theme.js`: use `createTheme` with:
+- [x] Add the backgrounds as `src/assets/backgrounds/forest.png` and `grass.png`.
+- [x] `src/theme/typeColors.js`: export an object with the 18 type colours (the table in `plan.md` §7; the design uses the same values).
+- [x] `src/theme/theme.js`: use `createTheme` with:
   - `palette`: primary `#C41212` (red), secondary `#2A55C2` (cobalt), a custom `accent` `#E8B800` (yellow), text `#1E2347` / `#4A5280`, `background.paper` `#F8F4E6` (cream), divider `#C3D2F0`, and **`contrastThreshold: 4.5`**
   - `typography`: `fontFamily: "'Pixel Operator', 'Courier New', monospace"`, body text 16 px, bold headings in **multiples of 16 px** (`h1` = 32 px), uppercase via `textTransform` (keep the text itself in normal case, so screen readers don't spell it out)
   - `shape.borderRadius: 0`
   - `components.MuiCssBaseline`: two `@font-face` rules (import the `.woff2` files so Vite bundles them), the forest and grass background on `body` (grass only on `xs`), `-webkit-font-smoothing: none`, and a thick ink `:focus-visible` outline
-- [ ] In `main.jsx`, wrap the app in `<ThemeProvider theme={theme}><CssBaseline />…</ThemeProvider>`.
-- [ ] Check: the heading uses the pixel font and the background shows.
+- [x] In `main.jsx`, wrap the app in `<ThemeProvider theme={theme}><CssBaseline />…</ThemeProvider>`.
+- [x] Check: the heading uses the pixel font and the background shows.
 
 **Commit:** `Add pixel-art MUI theme with Pixel Operator font`
 
 **Part 2: component styles**
 
-- [ ] `MuiButton`: `disableElevation`, `disableRipple` (the pixel look uses a 2 px press-down instead, and the `:focus-visible` outline keeps keyboard focus visible), `textTransform: 'none'`, 52 px tall with 32 px text, a light top edge and a dark bottom edge, a 3 px outline, and **red** (primary), **yellow** (`accent`) and **cream** (default) colours plus a disabled state (see Buttons in `states.png`)
-- [ ] `MuiPaper` and `MuiCard`: cream, square, with the 3 px ink outline; `MuiCard` gets `defaultProps: { variant: 'outlined' }`
-- [ ] Quick check: a red, a yellow and a disabled `<Button>` in `App` match the Buttons column in `states.png`. Remove them afterwards.
+- [x] `MuiButton`: `disableElevation`, `disableRipple` (the pixel look uses a 2 px press-down instead, and the `:focus-visible` outline keeps keyboard focus visible), `textTransform: 'none'`, 52 px tall with 32 px text, a light top edge and a dark bottom edge, a 3 px outline, and **red** (primary), **yellow** (`accent`) and **cream** (default) colours plus a disabled state (see Buttons in `states.png`)
+- [x] `MuiPaper` and `MuiCard`: cream, square, with the 3 px ink outline; `MuiCard` gets `defaultProps: { variant: 'outlined' }`
+- [x] Quick check: a red, a yellow and a disabled `<Button>` in `App` match the Buttons column in `states.png`. Remove them afterwards.
 
 **Commit:** `Style buttons and cards to match the pixel-art design`
 
 ### 1.7 Add routing with placeholder pages (35 min)
 
-- [ ] Install the router: `npm i react-router`
-- [ ] Create `src/pages/PokedexPage.jsx`, `PokemonDetailPage.jsx`, `TeamPage.jsx` and `NotFoundPage.jsx`. Each renders a `<title>` and a `<Typography variant="h1">`.
-- [ ] In `main.jsx`, wrap `<App />` in `<BrowserRouter>` (imported from `'react-router'`).
-- [ ] In `App.jsx`:
+- [x] Install the router: `npm i react-router`
+- [x] Create `src/pages/PokedexPage.jsx`, `PokemonDetailPage.jsx`, `TeamPage.jsx` and `NotFoundPage.jsx`. Each renders a `<title>` and a `<Typography variant="h1">`.
+- [x] In `main.jsx`, wrap `<App />` in `<BrowserRouter>` (imported from `'react-router'`).
+- [x] In `App.jsx`:
   ```jsx
   import { Routes, Route } from 'react-router';
 
@@ -209,57 +209,57 @@ Versions at planning time: React 19.3 · Vite 8.4 · React Router 8.5 · MUI 9.6
   }
   ```
   For this step, `AppLayout` can be a temporary `<Outlet />`. It's built properly in 1.8.
-- [ ] Try `/`, `/pokemon/pikachu`, `/team` and `/nope` in the browser.
+- [x] Try `/`, `/pokemon/pikachu`, `/team` and `/nope` in the browser.
 
 **Commit:** `Add routes with placeholder pages`
 
 ### 1.8 Build the app layout (40 min)
 
-- [ ] `src/components/layout/AppLayout.jsx`:
+- [x] `src/components/layout/AppLayout.jsx`:
   - A **skip link** (`<a href="#main-content">`, visually hidden until it has focus)
   - `<AppHeader />`
   - `<Container component="main" id="main-content" tabIndex={-1} maxWidth={false}>` containing `<Outlet />`, styled as the design's **960 px content column**: `sx={{ maxWidth: 960 }}`, a light-blue `#DDE7F8` panel with a 4 px ink outline, and space around it so the background shows
   - `<AppFooter />`
-- [ ] `AppHeader.jsx`:
+- [x] `AppHeader.jsx`:
   - `AppBar position="sticky"` → `Toolbar`, in ink with faint scanlines (see `pokedex-desktop.png`)
-  - Logo: the text "Pokémon Team Builder" as a link to `/` (no icon, as in the design), hidden on `xs` via `sx={{ display: { xs: 'none', sm: 'flex' } }}`
+  - Logo: the text "Pokémon Team Builder" as a link to `/` (no icon, as in the design), shown from 800 px via `'@media (min-width: 800px)': { display: 'block' }` (the logo plus the full nav measures ~780 px, so the design's 600 px would overflow)
   - `<nav aria-label="Main">` with `<Button component={NavLink} to="/" end>Pokédex</Button>` and `<Button component={NavLink} to="/team">Team</Button>` (the pixel cream buttons from 1.6)
   - Make the active link **yellow** with `'&.active'` in `sx`. `NavLink` also sets `aria-current="page"` automatically.
-- [ ] `AppFooter.jsx`: "Data from PokéAPI" (link) and the trademark line, in cream on an ink bar.
-- [ ] Press Tab once on a fresh page load: the skip link should appear first.
+- [x] `AppFooter.jsx`: "Data from PokéAPI" (link) and the trademark line, in cream on an ink bar.
+- [x] Press Tab once on a fresh page load: the skip link should appear first.
 
 **Commit:** `Add app layout with header navigation and footer`
 
 ### 1.9 Not-found page (15 min)
 
-- [ ] `NotFoundPage`: `h1` "Page not found", text that includes `useLocation().pathname` ("A wild 404 appeared! There is no page at "/pokemn"."), and two buttons (`component={RouterLink}`): a red **Go to Pokédex** and a cream **View team**.
-- [ ] Match `not-found.png`: a cream panel with a cobalt title strip and a big decorative "404" (`aria-hidden="true"`, since the `h1` already says it).
+- [x] `NotFoundPage`: `h1` "Page not found", text that includes `useLocation().pathname` ("A wild 404 appeared! There is no page at "/pokemn"."), and two buttons (`component={RouterLink}`): a red **Go to Pokédex** and a cream **View team**.
+- [x] Match `not-found.png`: a cream panel with a cobalt title strip and a big decorative "404" (`aria-hidden="true"`, since the `h1` already says it).
 
 **Commit:** `Add not-found page`
 
 ### 1.10 API layer (40 min)
 
-- [ ] `src/api/fetchJson.js`:
+- [x] `src/api/fetchJson.js`:
   - `class HttpError extends Error`, with a `status` field
   - A module-level `const cache = new Map()`
   - `fetchJson(url)`:
     - If the URL is in the cache, return the cached **promise**. Two components asking for the same URL then share one request, which also stops StrictMode from fetching twice.
     - Otherwise call `fetch`. If `!res.ok`, throw `new HttpError(res.status, …)`.
     - If the request fails, **delete it from the cache** so Retry can try again.
-- [ ] `src/utils/format.js`: `formatName('solar-power')` → `"Solar Power"`; `formatDexNumber(6)` → `"#0006"`.
-- [ ] `src/api/pokeapi.js`:
+- [x] `src/utils/format.js`: `formatName('solar-power')` → `"Solar Power"`; `formatDexNumber(6)` → `"#0006"`.
+- [x] `src/api/pokeapi.js`:
   - `BASE_URL`
   - URL builders: `INDEX_URL` (`/pokemon?limit=100000`), `pokemonUrl(name)`, `typeUrl(type)`
   - `parseIdFromUrl(url)`
   - `toIndexEntries(json)`: keeps only `id < 10000`, which gives default forms
   - `toPokemonDetail(json)`: the shape in `plan.md` §5 (camelCase stats, `baseStatTotal`, m/kg, sprite fallback)
-- [ ] Check in the browser that `INDEX_URL` really returns everything. If large limits were ever capped, fetch in chunks of 100 and note it in §11.
+- [x] Check in the browser that `INDEX_URL` really returns everything. If large limits were ever capped, fetch in chunks of 100 and note it in §11.
 
 **Commit:** `Add PokéAPI client and data transforms`
 
 ### 1.11 `useFetch` and the Pokémon hooks (40 min)
 
-- [ ] `src/hooks/useFetch.js` returns `{ data, status, error, retry }`:
+- [x] `src/hooks/useFetch.js` returns `{ data, status, error, retry }`:
   - `status` is one of `'idle' | 'loading' | 'success' | 'error'`. When `url` is `null`, it is `'idle'` and nothing is fetched.
   - Ignore late responses for an old URL by setting `let ignore = false` in the effect and `ignore = true` in the cleanup.
   - `retry()` increases an `attempt` counter, which re-runs the effect.
@@ -275,17 +275,17 @@ Versions at planning time: React 19.3 · Vite 8.4 · React Router 8.5 · MUI 9.6
     // In the effect: fetchJson(url).then(data => !ignore && setResult({ key: requestKey, data, error: null }))
     //                              .catch(error => !ignore && setResult({ key: requestKey, data: null, error }))
     ```
-- [ ] `src/hooks/usePokemon.js`:
+- [x] `src/hooks/usePokemon.js`:
   - `usePokemonIndex()`: `useFetch(INDEX_URL)` plus `useMemo(() => toIndexEntries(data), [data])`
   - `usePokemon(name)`: `useFetch(name ? pokemonUrl(name) : null)` plus `toPokemonDetail`
-- [ ] Temporarily show `Loaded {entries.length} Pokémon` on the Pokédex page. Open the Network tab: there should be **one** index request.
+- [x] Temporarily show `Loaded {entries.length} Pokémon` on the Pokédex page. Open the Network tab: there should be **one** index request.
 
 **Commit:** `Add reusable useFetch hook and Pokémon data hooks`
 
 ### 1.12 End of Day 1 (10 min)
 
-- [ ] `npm run lint` and `npm run build` both pass.
-- [ ] Tick the boxes above. If anything differed from the plan, add a row to `plan.md` §11.
+- [x] `npm run lint` and `npm run build` both pass.
+- [x] Tick the boxes above. If anything differed from the plan, add a row to `plan.md` §11.
 
 **Commit:** `Update roadmap after day 1` → `git push`
 
@@ -728,7 +728,7 @@ Be ready to explain these, pointing at your own code:
 
 | Day | Chapter | Steps | Done |
 |---|---|---|---|
-| Thu 3 Dec | 1 · Foundations | 1.1–1.12 | ☐ |
+| Thu 3 Dec | 1 · Foundations | 1.1–1.12 | ☑ |
 | Fri 4 Dec | 2 · Pokédex & details | 2.1–2.11 | ☐ |
 | Sat 5 Dec | 3 · Team | 3.1–3.14 | ☐ |
 | Sun 6 Dec | 4 · Extras, quality & docs | 4.1–4.12 | ☐ |
