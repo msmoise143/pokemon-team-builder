@@ -44,6 +44,22 @@
 
 ---
 
+## Design reference
+
+The look comes from the Claude Design mockups, exported as PNGs to `docs/design/`. Where a step below and the design disagree, **follow the design**. The differences from `plan.md` are logged in `plan.md` §11.
+
+| Design export | Shows | Used in steps |
+|---|---|---|
+| `pokedex-desktop.png`, `pokedex-tablet.png`, `pokedex-mobile.png` | Header, footer, search panel, card grid, pagination | 1.8, 2.1–2.7, 3.5 |
+| `detail-desktop.png`, `detail-mobile.png` | Detail page, stat bars, shiny toggle | 2.8–2.9, 4.2 |
+| `team-desktop.png`, `team-mobile.png` | Team panel, member cards, empty slots, summary | 3.7–3.13 |
+| `not-found.png` | 404 page | 1.9 |
+| `states.png` | Buttons, loading card, errors, empty states, validation, snackbar, team-full notice, dialogs | 2.2–2.3, 2.7–2.8, 3.5, 3.7–3.10 |
+
+**Design tokens** (set in the theme in step 1.6): ink `#1E2347` · muted ink `#4A5280` · cream `#F8F4E6` · red `#C41212` · cobalt `#2A55C2` · navy `#1B3A8C` · yellow `#E8B800` (button) / `#FFD23F` (badge) · line `#C3D2F0` · content column `#DDE7F8` · grass `#7DAC72`. Font: Pixel Operator, sharp only at 16 / 32 / 48 px. Square corners and 3 px ink outlines everywhere.
+
+---
+
 ## Version gotchas (read once before Day 1)
 
 The tutorials may use older versions. These are the differences that will actually trip you up:
@@ -65,7 +81,7 @@ Versions at planning time: React 19.3 · Vite 8.4 · React Router 8.5 · MUI 9.6
 
 ---
 
-## Day 1: Thu 3 Dec · Chapter 1: Foundations (~5.5 h)
+## Day 1: Thu 3 Dec · Chapter 1: Foundations (~6 h)
 
 **Goal:** The plan is the first commit, the design is sketched, and an empty but themed app with all 4 routes, a layout, a 404 page and a working data layer is on GitHub.
 
@@ -103,7 +119,9 @@ Versions at planning time: React 19.3 · Vite 8.4 · React Router 8.5 · MUI 9.6
 - [x] Check the theme colours in the WebAIM contrast checker: `#CC0000` on white text and `#1D5FA8` on white text should both be ≥ 4.5 : 1.
 - [x] Photograph the sketches, shrink them to **≤ 300 KB** each, and save them as `docs/wireframes/pokedex.jpg`, `detail.jpg` and `team.jpg`.
 
-**Commit:** `Add wireframe sketches`
+> **Done differently:** the wireframes were drawn digitally (`docs/wireframes/*.png`, desktop and mobile for each page), then turned into a full mockup in Claude Design. Export each artboard as a PNG into `docs/design/` using the names in [Design reference](#design-reference). Logged in `plan.md` §11.
+
+**Commit:** `Add wireframe sketches` (+ `Add Claude Design mockups` for `docs/design/`)
 
 ### 1.3 Commit the Vite scaffold (10 min)
 
@@ -137,20 +155,36 @@ Versions at planning time: React 19.3 · Vite 8.4 · React Router 8.5 · MUI 9.6
   ```
 - [x] In `main.jsx`, import `@fontsource/roboto/400.css`, `500.css` and `700.css`.
 
+> **Changed later:** Roboto is replaced by the design's Pixel Operator font in step 1.6.
+
 **Commit:** `Install Material UI and Roboto font`
 
-### 1.6 Create the theme (35 min)
+### 1.6 Create the theme from the design (60 min)
 
-- [ ] `src/theme/typeColors.js`: export an object with the 18 type colours (the table in `plan.md` §7).
+**Part 1: tokens, font and background**
+
+- [ ] Swap the font:
+  - Run `npm uninstall @fontsource/roboto` and remove the three Roboto imports from `main.jsx`.
+  - Add the design's font files as `src/assets/fonts/PixelOperator.woff2` (400) and `PixelOperator-Bold.woff2` (700).
+- [ ] Add the backgrounds as `src/assets/backgrounds/forest.png` and `grass.png`.
+- [ ] `src/theme/typeColors.js`: export an object with the 18 type colours (the table in `plan.md` §7; the design uses the same values).
 - [ ] `src/theme/theme.js`: use `createTheme` with:
-  - `palette`: primary `#CC0000`, secondary `#1D5FA8`, background `#F5F6FA` / `#FFFFFF`, and **`contrastThreshold: 4.5`**
-  - `typography`: headings at weight 700; `h1` at 2 rem (responsive font sizes are optional)
-  - `shape.borderRadius: 12`
-  - `components`: `MuiButton` (`textTransform: 'none'`, `disableElevation`) and `MuiCard` (`defaultProps: { variant: 'outlined' }`)
+  - `palette`: primary `#C41212` (red), secondary `#2A55C2` (cobalt), a custom `accent` `#E8B800` (yellow), text `#1E2347` / `#4A5280`, `background.paper` `#F8F4E6` (cream), divider `#C3D2F0`, and **`contrastThreshold: 4.5`**
+  - `typography`: `fontFamily: "'Pixel Operator', 'Courier New', monospace"`, body text 16 px, bold headings in **multiples of 16 px** (`h1` = 32 px), uppercase via `textTransform` (keep the text itself in normal case, so screen readers don't spell it out)
+  - `shape.borderRadius: 0`
+  - `components.MuiCssBaseline`: two `@font-face` rules (import the `.woff2` files so Vite bundles them), the forest and grass background on `body` (grass only on `xs`), `-webkit-font-smoothing: none`, and a thick ink `:focus-visible` outline
 - [ ] In `main.jsx`, wrap the app in `<ThemeProvider theme={theme}><CssBaseline />…</ThemeProvider>`.
-- [ ] Quick check: a `<Button variant="contained">` in `App` should be red. Remove it afterwards.
+- [ ] Check: the heading uses the pixel font and the background shows.
 
-**Commit:** `Add custom MUI theme with Pokédex palette`
+**Commit:** `Add pixel-art MUI theme with Pixel Operator font`
+
+**Part 2: component styles**
+
+- [ ] `MuiButton`: `disableElevation`, `disableRipple` (the pixel look uses a 2 px press-down instead, and the `:focus-visible` outline keeps keyboard focus visible), `textTransform: 'none'`, 52 px tall with 32 px text, a light top edge and a dark bottom edge, a 3 px outline, and **red** (primary), **yellow** (`accent`) and **cream** (default) colours plus a disabled state (see Buttons in `states.png`)
+- [ ] `MuiPaper` and `MuiCard`: cream, square, with the 3 px ink outline; `MuiCard` gets `defaultProps: { variant: 'outlined' }`
+- [ ] Quick check: a red, a yellow and a disabled `<Button>` in `App` match the Buttons column in `states.png`. Remove them afterwards.
+
+**Commit:** `Style buttons and cards to match the pixel-art design`
 
 ### 1.7 Add routing with placeholder pages (35 min)
 
@@ -184,21 +218,22 @@ Versions at planning time: React 19.3 · Vite 8.4 · React Router 8.5 · MUI 9.6
 - [ ] `src/components/layout/AppLayout.jsx`:
   - A **skip link** (`<a href="#main-content">`, visually hidden until it has focus)
   - `<AppHeader />`
-  - `<Container component="main" id="main-content" tabIndex={-1} maxWidth="lg">` containing `<Outlet />`
+  - `<Container component="main" id="main-content" tabIndex={-1} maxWidth={false}>` containing `<Outlet />`, styled as the design's **960 px content column**: `sx={{ maxWidth: 960 }}`, a light-blue `#DDE7F8` panel with a 4 px ink outline, and space around it so the background shows
   - `<AppFooter />`
 - [ ] `AppHeader.jsx`:
-  - `AppBar position="sticky"` → `Toolbar`
-  - Logo: the `CatchingPokemon` icon plus the text "Pokémon Team Builder", with the text hidden on `xs` via `sx={{ display: { xs: 'none', sm: 'block' } }}`
-  - `<nav aria-label="Main">` with `<Button component={NavLink} to="/" end>Pokédex</Button>` and `<Button component={NavLink} to="/team">Team</Button>`
-  - Style the active link with `'&.active'` in `sx`. `NavLink` also sets `aria-current="page"` automatically.
-- [ ] `AppFooter.jsx`: "Data from PokéAPI" (link) and the trademark line.
+  - `AppBar position="sticky"` → `Toolbar`, in ink with faint scanlines (see `pokedex-desktop.png`)
+  - Logo: the text "Pokémon Team Builder" as a link to `/` (no icon, as in the design), hidden on `xs` via `sx={{ display: { xs: 'none', sm: 'flex' } }}`
+  - `<nav aria-label="Main">` with `<Button component={NavLink} to="/" end>Pokédex</Button>` and `<Button component={NavLink} to="/team">Team</Button>` (the pixel cream buttons from 1.6)
+  - Make the active link **yellow** with `'&.active'` in `sx`. `NavLink` also sets `aria-current="page"` automatically.
+- [ ] `AppFooter.jsx`: "Data from PokéAPI" (link) and the trademark line, in cream on an ink bar.
 - [ ] Press Tab once on a fresh page load: the skip link should appear first.
 
 **Commit:** `Add app layout with header navigation and footer`
 
 ### 1.9 Not-found page (15 min)
 
-- [ ] `NotFoundPage`: `h1` "Page not found", text that includes `useLocation().pathname`, and two buttons (`component={RouterLink}`) to `/` and `/team`.
+- [ ] `NotFoundPage`: `h1` "Page not found", text that includes `useLocation().pathname` ("A wild 404 appeared! There is no page at "/pokemn"."), and two buttons (`component={RouterLink}`): a red **Go to Pokédex** and a cream **View team**.
+- [ ] Match `not-found.png`: a cream panel with a cobalt title strip and a big decorative "404" (`aria-hidden="true"`, since the `h1` already says it).
 
 **Commit:** `Add not-found page`
 
@@ -256,7 +291,7 @@ Versions at planning time: React 19.3 · Vite 8.4 · React Router 8.5 · MUI 9.6
 
 ---
 
-## Day 2: Fri 4 Dec · Chapter 2: Pokédex & details (~6 h)
+## Day 2: Fri 4 Dec · Chapter 2: Pokédex & details (~6.5 h)
 
 **Goal:** You can browse, search and open any Pokémon, with every loading, empty and error state in place.
 
@@ -266,29 +301,34 @@ Versions at planning time: React 19.3 · Vite 8.4 · React Router 8.5 · MUI 9.6
 
 - [ ] `src/components/pokemon/TypeChip.jsx`: an MUI `Chip` with
   - `bgcolor: typeColors[type]`
-  - `color: theme.palette.getContrastText(typeColors[type])` (get `theme` with `useTheme()`)
+  - `color`: ink or cream, whichever has the higher `getContrastRatio()` against the type colour (import it from `@mui/material/styles`). This is the same rule the design uses.
   - `label={formatName(type)}` and a `size` prop
+  - The design's look: square, bold, uppercase, with a 2 px ink outline (best as a `MuiChip` override in the theme)
 
 **Commit:** `Add TypeChip component`
 
-### 2.2 `PokemonCard` and `PokemonCardSkeleton` (40 min)
+### 2.2 `StatBar`, `PokemonCard` and `PokemonCardSkeleton` (60 min)
 
+- [ ] `src/components/pokemon/StatBar.jsx` (moved here from 2.9, because the cards now show stats):
+  - A short label (HP, ATK, DEF, SPA, SPD, SPE), the bar and the number
+  - ``<LinearProgress variant="determinate" value={(value / 255) * 100} aria-label={fullLabel} aria-valuetext={`${value} out of 255`} />``, styled as the design's HP bar
+  - Bar colour by value: green ≥ 90, yellow 60–89, red < 60 (see "Stat bars" in `states.png`)
+  - A `size` prop: `small` on cards, `large` on the detail page
 - [ ] `PokemonCard` (presentational, data comes in through props):
   - ``CardActionArea component={RouterLink} to={`/pokemon/${pokemon.name}`}``, containing:
-    - The sprite: `<img alt="" width={96} height={96} loading="lazy">`, or a placeholder when `sprite` is `null`
-    - The number via `formatDexNumber`
-    - The name as `Typography component="h3"`
-  - The type chips
-  - `CardActions`, which stays empty until Day 3 (the button must **not** go inside the link)
-- [ ] `PokemonCardSkeleton`: same outer size (`Skeleton variant="rounded"` for the image, and `text` lines).
+    - A title bar in the first type's colour, with the name as `Typography component="h3"` and the number via `formatDexNumber`
+    - The sprite on the checkered background: `<img alt="" width={96} height={96} loading="lazy">`, or a placeholder when `sprite` is `null`. (The "On team" badge is added here in 3.5.)
+    - The type chips, six `StatBar`s and the total
+  - `CardActions` **below** the link, which stays empty until Day 3 (the button must **not** go inside the link)
+- [ ] `PokemonCardSkeleton`: same outer size and layout (see "Card · loading" in `states.png`).
 - [ ] Try it with a hard-coded Pokémon object, then remove that.
 
-**Commit:** `Add Pokémon card and skeleton components`
+**Commit:** `Add stat bar, Pokémon card and skeleton components`
 
 ### 2.3 Grid and first page (40 min)
 
-- [ ] `src/components/feedback/ErrorState.jsx`: `Alert severity="error"` with a message and a **Retry** button. Support a `compact` variant for cards.
-- [ ] `PokemonGrid`: `Box component="ul"` with `display: 'grid'`, `gridTemplateColumns: { xs: 'repeat(2, 1fr)', sm: 'repeat(3, 1fr)', md: 'repeat(4, 1fr)', lg: 'repeat(6, 1fr)' }`, `gap: 2`, `listStyle: 'none'`, `p: 0` and `m: 0`. Each item is `component="li"`.
+- [ ] `src/components/feedback/ErrorState.jsx`: `Alert severity="error"` with a message and a **Retry** button, styled like "Pokédex · couldn't load" in `states.png` (red title strip "Connection problem"). Support a `compact` variant for cards ("Card · failed to load": "Couldn't load #0025" + Retry).
+- [ ] `PokemonGrid`: `Box component="ul"` with `display: 'grid'`, `gridTemplateColumns: { xs: 'repeat(2, 1fr)', md: 'repeat(3, 1fr)' }` (the design's 2 and 3 columns), `gap: 3`, `listStyle: 'none'`, `p: 0` and `m: 0`. Each item is `component="li"`.
 - [ ] `PokemonGridItem({ name })`: `usePokemon(name)` → skeleton, compact error (with retry) or card.
 - [ ] `PokedexPage`: index loading → 24 skeletons; error → `ErrorState`; success → a grid of the first 24 entries.
 
@@ -299,6 +339,7 @@ Versions at planning time: React 19.3 · Vite 8.4 · React Router 8.5 · MUI 9.6
 - [ ] `src/utils/search.js`: `paginate(items, page, pageSize)` → `{ pageItems, page, pageCount, start, end }`. Clamp the page to the range `1…pageCount`, and treat NaN as 1.
 - [ ] In `PokedexPage`, read `page` with `useSearchParams()`.
 - [ ] Use `<Pagination count={pageCount} page={page} onChange={…} />`. In `onChange`, update `page` while **keeping** the other params, then scroll to the top and focus the results heading (`useRef` + `tabIndex={-1}`).
+- [ ] Style it like the design's pagination (pixel buttons, current page in yellow) with a `MuiPaginationItem` override in the theme.
 - [ ] Results heading: `<Typography component="h2" variant="body2" aria-live="polite">Showing 25–48 of 1,025 Pokémon</Typography>`.
 - [ ] Try `/?page=3`, `/?page=999` and `/?page=abc`.
 
@@ -322,6 +363,7 @@ Versions at planning time: React 19.3 · Vite 8.4 · React Router 8.5 · MUI 9.6
   - `TextField` with `label="Search Pokémon"`, `type="search"`, `helperText="Name or number, e.g. pikachu or 25"`
   - `slotProps={{ input: { startAdornment: <SearchIcon/>, endAdornment: value && <IconButton aria-label="Clear search">… } }, htmlInput: { maxLength: 30 } }}`
   - If the text has invalid characters: set `error` and show the helper text from `plan.md` §5, and **don't** filter
+  - The design's field style: the label sits above a square white box with a 3 px ink outline, and errors show in red with a "!" marker (see "Team name · validation error" in `states.png`). Do this once as `MuiInputLabel` / `MuiOutlinedInput` / `MuiFormHelperText` overrides in the theme, so the forms on Day 3 get it for free.
 - [ ] In `PokedexPage`:
   - Local `query` state starts from `?q=`
   - The debounced value updates the URL with `setSearchParams({ q, page: '1' }, { replace: true })` (remove `q` when it is empty)
@@ -353,8 +395,8 @@ Versions at planning time: React 19.3 · Vite 8.4 · React Router 8.5 · MUI 9.6
 - [ ] Two-column `Grid` (`size={{ xs: 12, md: 5 }}` and `size={{ xs: 12, md: 7 }}`).
 - [ ] Artwork `<img>` with `alt="Official artwork of Charizard"` and `max-width: 100%`.
 - [ ] **Profile** (`h2`): height and weight, plus abilities as a list with a "Hidden" chip on the hidden ability.
-- [ ] `StatBar` component: label, number, and ``<LinearProgress variant="determinate" value={(value / 255) * 100} aria-label={label} aria-valuetext={`${value} out of 255`} />``.
-- [ ] **Base stats** (`h2`): six `StatBar`s plus the total.
+- [ ] Follow `detail-desktop.png`: a top panel with the name strip in the first type's colour, then **Back to Pokédex**, the type chips and (on Day 3) **Add to team** in one row; the artwork panel on the left; **Profile** and **Base stats** panels on the right. On `xs`, use the stacked order in `detail-mobile.png`.
+- [ ] **Base stats** (`h2`): six `StatBar`s (from 2.2) with `size="large"`, plus the total.
 
 **Commit:** `Show artwork, profile and base stats on detail page`
 
@@ -436,12 +478,13 @@ Versions at planning time: React 19.3 · Vite 8.4 · React Router 8.5 · MUI 9.6
 
 - [ ] `src/components/feedback/FeedbackSnackbar.jsx`: `Snackbar` + `Alert`, with `autoHideDuration={3000}`.
 - [ ] `src/components/team/TeamToggleButton.jsx`, with three states:
-  - **In team:** "Remove", outlined, with `aria-label="Remove Charizard from team"`
+  - **In team:** "Remove", cream button, with `aria-label="Remove Charizard from team"`
   - **Team full:** disabled, "Team full"
-  - **Otherwise:** "Add", contained, with `aria-label="Add Charizard to team"`
+  - **Otherwise:** "Add to team", red button, with `aria-label="Add Charizard to team"`
   - It calls `onChange("Charizard added to your team (3/6)")`.
-- [ ] Put it in `PokemonCard`'s `CardActions` (pass `onTeamChange` down through the grid) and on the detail page.
-- [ ] Each page keeps one snackbar state. On the Pokédex, show an info `Alert` when the team is full.
+- [ ] Put it in `PokemonCard`'s `CardActions` (full width; pass `onTeamChange` down through the grid) and on the detail page.
+- [ ] Show the yellow **On team** badge on the sprite of cards that are in the team.
+- [ ] Each page keeps one snackbar state (styled like "Snackbar · added to team" in `states.png`). On the Pokédex, show an info `Alert` when the team is full: "Your team is full (6/6). Remove a member to add another."
 
 **Commit:** `Add team buttons to cards and detail page`
 
@@ -453,16 +496,15 @@ Versions at planning time: React 19.3 · Vite 8.4 · React Router 8.5 · MUI 9.6
 
 ### 3.7 Team page layout (45 min)
 
-- [ ] `TeamPage`:
-  - `h1` "My team"
+- [ ] `TeamPage` (follow `team-desktop.png` and `team-mobile.png`):
+  - A top panel with the `h1` "My team" and space for the team name form (3.8) and the **Clear team** button (3.10)
   - **Members (n/6)** `h2`
-  - A grid of `TeamMemberCard`s:
-    - Sprite, the nickname or species name, and the species name in small text when there is a nickname
-    - Type chips, a link to the detail page
-    - `IconButton`s for edit and remove, each with an `aria-label`
-  - `EmptySlotCard`s for the remaining slots, linking to the Pokédex
+  - A grid of `TeamMemberCard`s, with 2 columns on `xs`/`sm` and 3 from `md` (the same as the Pokédex):
+    - The same layout as `PokemonCard` (reuse its parts): the title bar reads "Blaze (Charizard)" when there's a nickname, or just "Charizard"; then the sprite, type chips, stats and a link to the detail page
+    - **Nickname** and **Remove** text buttons, with `aria-label`s "Edit nickname for Charizard" and "Remove Charizard from team"
+  - `EmptySlotCard`s for the remaining slots: a dashed outline, a plus icon, "Slot 3 · empty" and a **Browse** link to the Pokédex
 - [ ] When there are 0 members, show an `EmptyState` ("Your team is empty" + **Browse the Pokédex**) and hide the summary.
-- [ ] On `md` and up, use two columns: members `size={{ xs: 12, md: 7 }}` and a summary placeholder `size={{ xs: 12, md: 5 }}`.
+- [ ] Put a summary placeholder panel **below** the members, at full width.
 
 **Commit:** `Build team page with member slots`
 
@@ -491,7 +533,7 @@ Versions at planning time: React 19.3 · Vite 8.4 · React Router 8.5 · MUI 9.6
 ### 3.10 Clear the team with confirmation (20 min)
 
 - [ ] `ConfirmDialog` (generic).
-- [ ] The **Clear team** button opens it: "Remove all 6 Pokémon from Kanto Classics? This can't be undone." **Cancel** keeps the team; **Clear team** empties it.
+- [ ] The **Clear team** button opens it, styled like "Dialog · clear team" in `states.png`: a red title strip "Clear your team?" and the text "This removes all 6 Pokémon from "Kanto Classics". It can't be undone." **Keep team** keeps the team; **Clear team** (red) empties it.
 
 **Commit:** `Add confirmation before clearing the team`
 
@@ -518,12 +560,12 @@ Versions at planning time: React 19.3 · Vite 8.4 · React Router 8.5 · MUI 9.6
 
 ### 3.13 `TeamSummary` component (40 min)
 
-- [ ] Sections, each with an `h3`:
-  - **Types in team:** chips with counts
-  - **Shared types**
-  - **Weak to:** chips with "×2" counts, or "No shared weaknesses"
+- [ ] A full-width "Team summary" panel below the members, with sections in two columns on `md` and up and one column on `xs` (see `team-desktop.png`). Each section has an `h3`:
+  - **Types in team:** chips with counts ("Flying ×2")
+  - **Shared types:** chip + "on 2 members"
+  - **Weak to (2 or more members):** chip + "2 weak · 0 resist", or "No shared weaknesses"
   - **Hits super-effectively:** coverage chips
-  - **Stat totals:** an MUI `Table` with a `<caption>`, six rows, the total and the average per member
+  - **Stat totals:** an MUI `Table` with a `<caption>`, showing the six stats, the total (highlighted in yellow) and the average per member. If it's too wide on `xs`, let it scroll sideways inside its box.
 - [ ] Make sure it updates immediately when you add, remove or nickname a member.
 
 **Commit:** `Show team summary on the team page`
@@ -559,7 +601,7 @@ Versions at planning time: React 19.3 · Vite 8.4 · React Router 8.5 · MUI 9.6
 
 ### 4.3 Dark mode (S3, 40 min)
 
-- [ ] In the theme, define `colorSchemes: { light: { palette: … }, dark: { palette: … } }` (dark background `#121418`, paper `#1C1F26`).
+- [ ] In the theme, define `colorSchemes: { light: { palette: … }, dark: { palette: … } }`. The design includes the night-mode button in the header but **no dark palette**, so make one in the same style: for example ink and navy panels with cream text, keeping the red, yellow and type colours (dark background `#121418`, paper `#1C1F26` from the plan are a starting point).
 - [ ] In the header, add an `IconButton` that uses MUI's `useColorScheme()` (`mode`, `setMode`), with `aria-label="Switch to dark mode"` or "…light mode".
   - MUI remembers the choice in `localStorage` by itself. Check the "Dark mode" page of the MUI docs for v9 details.
 - [ ] Check the contrast in dark mode (text, chips and links).

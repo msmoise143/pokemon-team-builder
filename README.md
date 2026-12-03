@@ -1,6 +1,6 @@
 # Pokémon Team Builder
 
-A responsive React app for browsing the Pokédex and planning a team of up to six Pokémon. A live summary shows the team's types, shared weaknesses, offensive coverage and total stats.
+A responsive React app, with a retro pixel-art look, for browsing the Pokédex and planning a team of up to six Pokémon. A live summary shows the team's types, shared weaknesses, offensive coverage and total stats.
 
 <!-- TODO (Day 4): add a screenshot once docs/screenshots/ exists:
 ![Team page with summary on desktop](docs/screenshots/team-desktop.png)
@@ -29,9 +29,9 @@ Planning a team usually means opening six wiki tabs and working out type matchup
 
 | | |
 |---|---|
-| UI | React 19, Material UI 9 (custom theme), Roboto via `@fontsource/roboto` |
+| UI | React 19, Material UI 9 (custom pixel-art theme), Pixel Operator font (bundled) |
 | Routing | React Router 8 (declarative mode) |
-| Build | Vite 8 |
+| Build | Vite 8, with the React Compiler (automatic memoisation) |
 | Tests | Vitest |
 | Language | JavaScript (ES modules) |
 
@@ -81,6 +81,7 @@ No environment variables are needed, because PokéAPI requires no API key. That'
 ```text
 src/
 ├── api/          PokéAPI URLs, fetch wrapper with cache, data transforms
+├── assets/       Bundled font files and background images
 ├── components/   Reusable UI (feedback/, layout/, pokemon/, team/)
 ├── context/      Team context, provider and reducer
 ├── data/         Bundled type chart JSON
@@ -88,7 +89,7 @@ src/
 ├── pages/        Route-level screens (Pokédex, detail, team, 404)
 ├── theme/        MUI theme and type colours
 └── utils/        Pure helpers (search, validation, storage, team summary) + tests
-docs/             Plan, roadmap, test run sheet, wireframes, screenshots
+docs/             Plan, roadmap, test run sheet, wireframes, design mockups, screenshots
 ```
 
 Routes: `/` (Pokédex) · `/pokemon/:name` (detail) · `/team` (team) · `*` (not found).
@@ -124,7 +125,8 @@ Routes: `/` (Pokédex) · `/pokemon/:name` (detail) · `/team` (team) · `*` (no
 - [`docs/plan.md`](docs/plan.md): original plan, decisions, changes during development and completion evidence
 - [`docs/roadmap.md`](docs/roadmap.md): day-by-day build steps
 - [`docs/testing.md`](docs/testing.md): test run sheet and results
+- [`docs/wireframes/`](docs/wireframes/) and [`docs/design/`](docs/design/): first wireframes and the final design mockups
 
 ## Credits
 
-Data and images come from [PokéAPI](https://pokeapi.co/). Pokémon and Pokémon character names are trademarks of Nintendo, Creatures Inc. and GAME FREAK inc. This is a non-commercial student project.
+Data and images come from [PokéAPI](https://pokeapi.co/). The Pixel Operator font is by Jayvee Enaguas, released under CC0 1.0. Pokémon and Pokémon character names are trademarks of Nintendo, Creatures Inc. and GAME FREAK inc. This is a non-commercial student project.
