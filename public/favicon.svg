@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" shape-rendering="crispEdges">
+  <title>Poké Ball</title>
+  <!-- Outline: a 16×16 pixel disc in ink -->
+  <path fill="#1E2347" d="M5 0h6v1H5zM3 1h10v1H3zM2 2h12v1H2zM1 3h14v2H1zM0 5h16v6H0zM1 11h14v2H1zM2 13h12v1H2zM3 14h10v1H3zM5 15h6v1H5z"/>
+  <!-- Top half: red -->
+  <path fill="#C41212" d="M5 1h6v1H5zM3 2h10v1H3zM2 3h12v2H2zM1 5h14v1H1zM1 6h5v1H1zM10 6h5v1H10z"/>
+  <!-- Bottom half: cream -->
+  <path fill="#F8F4E6" d="M1 9h5v1H1zM10 9h5v1H10zM1 10h14v1H1zM2 11h12v2H2zM3 13h10v1H3zM5 14h6v1H5z"/>
+  <!-- Centre button -->
+  <path fill="#FFFFFF" d="M7 7h2v2H7z"/>
+</svg>
