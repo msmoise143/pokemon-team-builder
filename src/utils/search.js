@@ -1,6 +1,16 @@
 // Pure helpers for the Pokédex list: no React, no fetching, so they're easy to test
 // (see search.test.js).
 
+// The longest search the box accepts, and the characters it allows (plan.md §5):
+// letters (accented ones too), numbers, spaces and - . ' #
+export const MAX_SEARCH_LENGTH = 30;
+const SEARCH_PATTERN = /^[\p{L}\p{N}\s\-.'#]*$/u;
+export const SEARCH_ERROR = "Search can only use letters, numbers, spaces and - . ' #";
+
+export function isValidSearch(text) {
+  return text.length <= MAX_SEARCH_LENGTH && SEARCH_PATTERN.test(text);
+}
+
 // Turns what the user typed into PokéAPI's name format, so it can be compared with names:
 // "  Mr. Mime " → "mr-mime", "Farfetch'd" → "farfetchd", "#025" → "025", "Flabébé" → "flabebe".
 export function normalizeQuery(text) {

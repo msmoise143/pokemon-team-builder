@@ -151,6 +151,14 @@ const pixelButton = (face) => ({
   '&.Mui-disabled': { ...buttonFace(buttonFaces.disabled), border: 0, filter: 'none', transform: 'none' },
 });
 
+// The faint inner shadow along the top of text fields.
+const inputInset = 'inset 0 3px 0 0 rgba(30, 35, 71, 0.14)';
+
+// The red "!" square shown before error messages, as a tiny inline SVG.
+const errorMarker =
+  "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10' shape-rendering='crispEdges'%3E" +
+  "%3Crect width='10' height='10' fill='%23C41212'/%3E%3Cpath d='M4 2h2v4H4zM4 7h2v1H4z' fill='%23F8F4E6'/%3E%3C/svg%3E";
+
 // Pass 2: global CSS that needs values from pass 1 (here, the breakpoints).
 theme = createTheme(theme, {
   components: {
@@ -221,6 +229,72 @@ theme = createTheme(theme, {
             // size="small" keeps the font on its 16 px grid (MUI's default would be 13 px).
             { props: { size: 'small' }, style: { ...small, minHeight: 36, padding: '0 12px' } },
           ],
+        },
+      },
+    },
+
+    // Text fields, as in the mockups: the label sits ABOVE a square white box (it doesn't float
+    // inside the border), the box has the pixel outline plus a faint inner shadow, and errors
+    // turn the outline red. Used by search now, and the team-name and nickname forms on Day 3.
+    MuiInputLabel: {
+      defaultProps: { shrink: true },
+      styleOverrides: {
+        root: {
+          position: 'static',
+          transform: 'none',
+          marginBottom: 8,
+          ...small,
+          fontWeight: 700,
+          textTransform: 'uppercase',
+          letterSpacing: '1px',
+          color: colors.ink,
+          '&.Mui-focused, &.Mui-error': { color: colors.ink },
+        },
+      },
+    },
+    MuiOutlinedInput: {
+      styleOverrides: {
+        root: {
+          backgroundColor: '#FFFFFF',
+          borderRadius: 0,
+          // MUI changes the shadow when the field has focus, so the outline is repeated for it.
+          '&, &.Mui-focused': { boxShadow: `${pixelOutline()}, ${inputInset}` },
+          '&.Mui-error': { boxShadow: `${pixelOutline(colors.red)}, ${inputInset}` },
+        },
+        // MUI's own border (with a gap cut out for a floating label) isn't used.
+        notchedOutline: { display: 'none' },
+        input: {
+          height: 48,
+          boxSizing: 'border-box',
+          padding: '0 14px',
+          ...small,
+          '&::placeholder': { color: colors.inkMuted, opacity: 1 },
+          // type="search" fields get a built-in ✕ in Chrome/Safari; we have our own Clear button.
+          '&::-webkit-search-cancel-button': { display: 'none' },
+        },
+      },
+    },
+    MuiFormHelperText: {
+      styleOverrides: {
+        root: {
+          display: 'flex',
+          alignItems: 'flex-start',
+          gap: 8,
+          margin: '12px 0 0',
+          ...small,
+          // The design's red "!" before an error. It's a background image, not text,
+          // so screen readers only read the message itself.
+          '&.Mui-error': {
+            fontWeight: 700,
+            color: colors.red,
+            '&::before': {
+              content: '""',
+              flex: 'none',
+              width: 20,
+              height: 20,
+              background: `url("${errorMarker}") center / 20px 20px no-repeat`,
+            },
+          },
         },
       },
     },

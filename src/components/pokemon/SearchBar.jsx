@@ -1,0 +1,51 @@
+import { IconButton, InputAdornment, TextField } from '@mui/material';
+import { useRef } from 'react';
+import { MAX_SEARCH_LENGTH, SEARCH_ERROR, isValidSearch } from '../../utils/search.js';
+import { PixelCloseIcon, PixelSearchIcon } from '../icons/PixelIcons.jsx';
+
+// The Pokédex search box. Controlled: the parent owns `value` and gets every change
+// through onChange. It only shows the state; the parent decides when to search.
+export default function SearchBar({ value, onChange }) {
+  const inputRef = useRef(null);
+  const valid = isValidSearch(value);
+
+  function clear() {
+    onChange('');
+    // The Clear button disappears once the box is empty, so put focus back in the box
+    // (otherwise keyboard users would be dropped at the top of the page).
+    inputRef.current?.focus();
+  }
+
+  return (
+    <TextField
+      label="Search by name or number"
+      type="search"
+      placeholder="e.g. char or 25"
+      value={value}
+      onChange={(event) => onChange(event.target.value)}
+      inputRef={inputRef}
+      error={!valid}
+      // MUI links this text to the field (aria-describedby) and marks the field aria-invalid.
+      helperText={valid ? undefined : SEARCH_ERROR}
+      autoComplete="off"
+      fullWidth
+      slotProps={{
+        input: {
+          startAdornment: (
+            <InputAdornment position="start">
+              <PixelSearchIcon sx={{ color: 'text.primary' }} />
+            </InputAdornment>
+          ),
+          endAdornment: value && (
+            <InputAdornment position="end">
+              <IconButton aria-label="Clear search" onClick={clear} edge="end" disableRipple sx={{ borderRadius: 0 }}>
+                <PixelCloseIcon sx={{ fontSize: 18, color: 'text.primary' }} />
+              </IconButton>
+            </InputAdornment>
+          ),
+        },
+        htmlInput: { maxLength: MAX_SEARCH_LENGTH, spellCheck: false },
+      }}
+    />
+  );
+}

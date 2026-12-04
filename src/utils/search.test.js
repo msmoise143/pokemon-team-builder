@@ -1,5 +1,20 @@
 import { describe, expect, it } from 'vitest';
-import { matchesQuery, normalizeQuery, paginate } from './search.js';
+import { isValidSearch, matchesQuery, normalizeQuery, paginate } from './search.js';
+
+describe('isValidSearch', () => {
+  it.each(['pikachu', '  MR. MIME ', "Farfetch'd", '#025', 'ho-oh', 'Flabébé', ''])('accepts %j', (text) => {
+    expect(isValidSearch(text)).toBe(true);
+  });
+
+  it.each(['pika$', 'char<script>', 'mew!', 'a/b'])('rejects %j', (text) => {
+    expect(isValidSearch(text)).toBe(false);
+  });
+
+  it('rejects more than 30 characters', () => {
+    expect(isValidSearch('a'.repeat(30))).toBe(true);
+    expect(isValidSearch('a'.repeat(31))).toBe(false);
+  });
+});
 
 describe('normalizeQuery', () => {
   it('trims, lower-cases and turns spaces into hyphens', () => {
