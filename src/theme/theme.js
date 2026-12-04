@@ -225,6 +225,30 @@ theme = createTheme(theme, {
       },
     },
 
+    // Page buttons: the same pixel buttons, the current page in yellow (as in the mockups).
+    // Phones get 44 px buttons (still a comfortable touch target) so a row of 7 fits 360 px.
+    MuiPaginationItem: {
+      defaultProps: { disableRipple: true },
+      styleOverrides: {
+        root: {
+          height: 52,
+          minWidth: 52,
+          margin: 0,
+          padding: '0 10px',
+          borderRadius: 0,
+          ...large,
+          fontWeight: 700,
+          transition: 'none',
+          '&.Mui-disabled': { opacity: 1 },
+          '& .MuiPaginationItem-icon': { fontSize: '1.75rem' },
+          '&.MuiPaginationItem-page, &.MuiPaginationItem-previousNext': pixelButton(buttonFaces.cream),
+          '&.Mui-selected': buttonFace(buttonFaces.yellow),
+          '&.MuiPaginationItem-ellipsis': { minWidth: 20, padding: 0 },
+          [theme.breakpoints.down('sm')]: { height: 44, minWidth: 44, padding: '0 6px', ...medium },
+        },
+      },
+    },
+
     // Every surface (cards, dialogs, menus, alerts, snackbars) is a cream panel with the pixel outline.
     MuiPaper: {
       styleOverrides: {
