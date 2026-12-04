@@ -12,6 +12,16 @@ export function formatNumber(value) {
   return numberFormat.format(value);
 }
 
+// 1.7 → "1.7 m", 2 → "2.0 m" (always one decimal, as in the design)
+export function formatHeight(metres) {
+  return `${metres.toFixed(1)} m`;
+}
+
+// 90.5 → "90.5 kg"
+export function formatWeight(kilograms) {
+  return `${kilograms.toFixed(1)} kg`;
+}
+
 // 6 → "#0006"
 export function formatDexNumber(id) {
   return `#${String(id).padStart(4, '0')}`;

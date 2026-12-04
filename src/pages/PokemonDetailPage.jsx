@@ -1,9 +1,12 @@
-import { Box, Button, Stack, Typography } from '@mui/material';
+import { Box, Button, Grid, Stack, Typography } from '@mui/material';
 import { Link as RouterLink, useLocation, useNavigate, useParams } from 'react-router';
 import EmptyState from '../components/feedback/EmptyState.jsx';
 import ErrorState from '../components/feedback/ErrorState.jsx';
 import Panel from '../components/layout/Panel.jsx';
+import ArtworkPanel from '../components/pokemon/ArtworkPanel.jsx';
+import BaseStatsPanel from '../components/pokemon/BaseStatsPanel.jsx';
 import PokemonDetailSkeleton from '../components/pokemon/PokemonDetailSkeleton.jsx';
+import ProfilePanel from '../components/pokemon/ProfilePanel.jsx';
 import TypeChip from '../components/pokemon/TypeChip.jsx';
 import { usePokemon } from '../hooks/usePokemon.js';
 import { colors, pixelOutline, visuallyHidden } from '../theme/theme.js';
@@ -104,7 +107,18 @@ export default function PokemonDetailPage() {
           </Box>
         </Panel>
 
-        {/* Step 2.9: the artwork, profile and base stats panels go here. */}
+        {/* Two columns from 900 px (artwork 5/12, details 7/12), stacked on phones. */}
+        <Grid container spacing={3} sx={{ alignItems: 'flex-start' }}>
+          <Grid size={{ xs: 12, md: 5 }}>
+            <ArtworkPanel pokemon={pokemon} />
+          </Grid>
+          <Grid size={{ xs: 12, md: 7 }}>
+            <Stack spacing={3}>
+              <ProfilePanel pokemon={pokemon} />
+              <BaseStatsPanel pokemon={pokemon} />
+            </Stack>
+          </Grid>
+        </Grid>
       </Stack>
     </>
   );
