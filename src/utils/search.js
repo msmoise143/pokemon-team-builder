@@ -1,4 +1,28 @@
-// Pure helpers for the Pokédex list: no React, no fetching, so they're easy to test (step 2.5).
+// Pure helpers for the Pokédex list: no React, no fetching, so they're easy to test
+// (see search.test.js).
+
+// Turns what the user typed into PokéAPI's name format, so it can be compared with names:
+// "  Mr. Mime " → "mr-mime", "Farfetch'd" → "farfetchd", "#025" → "025", "Flabébé" → "flabebe".
+export function normalizeQuery(text) {
+  return text
+    .trim()
+    .toLowerCase()
+    .normalize('NFD') // split "é" into "e" + an accent mark…
+    .replace(/[̀-ͯ]/g, '') // …and drop the accent marks
+    .replace(/^#/, '') // "#25" → "25"
+    .replace(/[.']/g, '') // "mr. mime" → "mr mime"
+    .replace(/\s+/g, '-'); // "mr mime" → "mr-mime"
+}
+
+// Does one index entry ({ id, name }) match an already-normalized query?
+// All digits: compare with the Pokédex number exactly ("25" finds Pikachu, not Ho-Oh #250).
+// Otherwise: is it part of the name ("char" finds Charmander, Charmeleon and Charizard)?
+// An empty query matches everything.
+export function matchesQuery(entry, query) {
+  if (query === '') return true;
+  if (/^\d+$/.test(query)) return entry.id === Number(query);
+  return entry.name.includes(query);
+}
 
 // Cuts one page out of a list. `page` may be anything (it comes from the URL), so it's
 // corrected: a whole number is clamped to 1…pageCount, and anything else (NaN, 2.5) means page 1.
