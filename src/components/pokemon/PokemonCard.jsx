@@ -8,8 +8,8 @@ import { STATS } from '../../utils/stats.js';
 import {
   cardActionsSx,
   cardBodySx,
-  platformSx,
   spriteAreaSx,
+  spriteSize,
   titleBarSx,
   totalRowSx,
 } from './cardStyles.js';
@@ -70,28 +70,27 @@ export default function PokemonCard({ pokemon }) {
         </Box>
 
         <Box sx={spriteAreaSx}>
-          <Box aria-hidden="true" sx={platformSx} />
           {pokemon.sprite ? (
             <Box
               component="img"
               src={pokemon.sprite}
               alt="" // the link already says the name, so the image isn't read twice
-              width={96}
-              height={96}
+              width={192} // reserves the space before the image loads (no layout jump)
+              height={192}
               loading="lazy"
-              sx={{ position: 'relative', imageRendering: 'pixelated' }}
+              // "pixelated" scales with hard square pixels instead of blurring them.
+              sx={{ width: spriteSize, height: spriteSize, imageRendering: 'pixelated' }}
             />
           ) : (
             <Box
               role="img"
               aria-label="No image available"
               sx={{
-                position: 'relative',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                width: 96,
-                height: 96,
+                width: { xs: 96, sm: 128 },
+                height: { xs: 96, sm: 128 },
                 border: '2px dashed #7380B0',
                 color: colors.inkMuted,
                 fontWeight: 700,

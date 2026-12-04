@@ -14,28 +14,19 @@ export const titleBarSx = {
   borderBottom: `3px solid ${colors.ink}`,
 };
 
+// Sprites are 96 × 96 pixel art. Pixel art only stays sharp at whole-number scales,
+// so it's shown at 2× (192 px) from 600 px up. Phones get 144 px (1.5×), which fits
+// a 2-column card and is a whole-number 3× on their usual 2× screens.
+export const spriteSize = { xs: 144, sm: 192 };
+
 export const spriteAreaSx = {
   ...checkerboard,
-  position: 'relative',
+  position: 'relative', // the "On team" badge (Day 3) is placed in its corner
   display: 'flex',
+  alignItems: 'center',
   justifyContent: 'center',
-  height: { xs: 136, sm: 160 },
-  pt: { xs: 2, sm: 3 },
+  height: { xs: 152, sm: 200 },
   borderBottom: `3px solid ${colors.ink}`,
-};
-
-// The pixel "platform" the sprite stands on (decoration).
-export const platformSx = {
-  position: 'absolute',
-  left: '50%',
-  bottom: { xs: 10, sm: 14 },
-  width: 128,
-  height: 16,
-  ml: '-64px',
-  background: [
-    'linear-gradient(#A9BBE3, #A9BBE3) 16px 0 / 96px 8px no-repeat',
-    'linear-gradient(#A9BBE3, #A9BBE3) 0 8px / 128px 8px no-repeat',
-  ].join(', '),
 };
 
 export const cardBodySx = {

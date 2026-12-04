@@ -12,8 +12,9 @@ export default function PokemonCardSkeleton() {
       sx={{ height: '100%', display: 'flex', flexDirection: 'column' }}
     >
       <Skeleton sx={titleBarSx} />
-      <Box sx={{ ...spriteAreaSx, alignItems: 'flex-start' }}>
-        <Skeleton width={96} height={96} />
+      <Box sx={spriteAreaSx}>
+        {/* About the size of the Pokémon itself inside its (mostly transparent) sprite. */}
+        <Skeleton sx={{ width: { xs: 96, sm: 128 }, height: { xs: 96, sm: 128 } }} />
       </Box>
       <Box sx={{ ...cardBodySx, flex: 1 }}>
         <Box sx={{ display: 'flex', gap: 1.25, mb: 1.5 }}>
