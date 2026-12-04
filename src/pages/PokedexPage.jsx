@@ -1,7 +1,9 @@
-import { Box, Pagination, Stack, Typography, useMediaQuery } from '@mui/material';
+import { Box, Button, Pagination, Stack, Typography, useMediaQuery } from '@mui/material';
 import { useEffect, useEffectEvent, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router';
+import EmptyState from '../components/feedback/EmptyState.jsx';
 import ErrorState from '../components/feedback/ErrorState.jsx';
+import { PixelSearchIcon } from '../components/icons/PixelIcons.jsx';
 import Panel from '../components/layout/Panel.jsx';
 import PokemonGrid from '../components/pokemon/PokemonGrid.jsx';
 import SearchBar from '../components/pokemon/SearchBar.jsx';
@@ -21,9 +23,15 @@ export default function PokedexPage() {
   // ---- Search ------------------------------------------------------------
   // The URL's ?q= decides what the grid shows (shareable, survives Back).
   // The box keeps its own text while you type; it reaches ?q= after a 300 ms pause.
+  //
+  // Each edit is stored as a NEW object ({ text }), and the object is what gets debounced.
+  // React compares objects by identity, so every edit counts as a change, even when the text
+  // ends up the same as before (e.g. clearing, then quickly typing the same search again).
   const urlQuery = searchParams.get('q') ?? '';
-  const [searchText, setSearchText] = useState(urlQuery);
-  const debouncedText = useDebounce(searchText, 300);
+  const [searchEdit, setSearchEdit] = useState(() => ({ text: urlQuery }));
+  const searchText = searchEdit.text;
+  const setSearchText = (text) => setSearchEdit({ text });
+  const debouncedEdit = useDebounce(searchEdit, 300);
 
   // URL → box: if ?q= changes from OUTSIDE (the "Pokédex" nav link, Back), show it in the box.
   // Adjusting state while rendering, when a value changes, is React's recommended
@@ -38,7 +46,7 @@ export default function PokedexPage() {
   // { replace: true } replaces the history entry, so typing doesn't fill up the Back button.
   // Invalid text (e.g. "pika$") never reaches the URL, so the grid isn't filtered by it.
   //
-  // useEffectEvent: the effect below must run ONLY when the debounced text changes. This
+  // useEffectEvent: the effect below must run ONLY when the debounced edit changes. This
   // "effect event" reads the latest URL without being a dependency. (As a dependency,
   // every URL change, such as clicking the Pokédex link, re-ran the effect with the old
   // text and put the old search straight back.)
@@ -58,8 +66,25 @@ export default function PokedexPage() {
     );
   });
   useEffect(() => {
-    pushSearchToUrl(debouncedText);
-  }, [debouncedText]);
+    pushSearchToUrl(debouncedEdit.text);
+  }, [debouncedEdit]);
+
+  // Clear the search right away (no 300 ms wait) and put focus in the box. Used by the ✕ in
+  // the box and the "Clear search" button, which disappears once the results are back.
+  const searchInputRef = useRef(null);
+  function clearSearch() {
+    setSearchText('');
+    setSearchParams(
+      (params) => {
+        const next = new URLSearchParams(params);
+        next.delete('q');
+        next.delete('page');
+        return next;
+      },
+      { replace: true },
+    );
+    searchInputRef.current?.focus();
+  }
 
   // Filter the 1,025 names by ?q= (only recalculated when the list or the query changes).
   const query = normalizeQuery(urlQuery);
@@ -96,10 +121,10 @@ export default function PokedexPage() {
     });
   }
 
-  const resultsText =
-    results.length > 0
-      ? `Showing ${formatNumber(start)}–${formatNumber(end)} of ${formatNumber(results.length)} Pokémon`
-      : `No Pokémon match "${urlQuery}"`;
+  const noResults = status === 'success' && results.length === 0;
+  const resultsText = noResults
+    ? `No results for "${urlQuery}"` // short: the empty-state panel below has the full message
+    : `Showing ${formatNumber(start)}–${formatNumber(end)} of ${formatNumber(results.length)} Pokémon`;
 
   return (
     <>
@@ -108,7 +133,7 @@ export default function PokedexPage() {
         <Panel title="Pokédex" titleComponent="h1" aside="Find Pokémon and add them to your team.">
           <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2, p: 2.5 }}>
             {/* The type filter (S1, Day 4) goes beside the search box. */}
-            <SearchBar value={searchText} onChange={setSearchText} />
+            <SearchBar value={searchText} onChange={setSearchText} onClear={clearSearch} inputRef={searchInputRef} />
 
             {status === 'success' ? (
               <Typography
@@ -136,7 +161,20 @@ export default function PokedexPage() {
             onRetry={retry}
           />
         )}
-        {status === 'success' && <PokemonGrid entries={pageItems} />}
+        {noResults && (
+          <EmptyState
+            icon={<PixelSearchIcon sx={{ fontSize: 42 }} />}
+            title={`No Pokémon match "${urlQuery}"`}
+            titleComponent="h3" // it takes the grid's place, under the results heading (h2)
+            message='Try part of a name, such as "char", or a number from 1 to 1,025.'
+            action={
+              <Button variant="outlined" onClick={clearSearch}>
+                Clear search
+              </Button>
+            }
+          />
+        )}
+        {status === 'success' && !noResults && <PokemonGrid entries={pageItems} />}
 
         {status === 'success' && pageCount > 1 && (
           <Pagination

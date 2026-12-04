@@ -5,15 +5,19 @@ import { PixelCloseIcon, PixelSearchIcon } from '../icons/PixelIcons.jsx';
 
 // The Pokédex search box. Controlled: the parent owns `value` and gets every change
 // through onChange. It only shows the state; the parent decides when to search.
-export default function SearchBar({ value, onChange }) {
-  const inputRef = useRef(null);
+// Optional: onClear (what the ✕ button does; by default it empties the box) and
+// inputRef (so the parent can also move focus into the box).
+export default function SearchBar({ value, onChange, onClear, inputRef }) {
+  const ownRef = useRef(null);
+  const ref = inputRef ?? ownRef;
   const valid = isValidSearch(value);
 
   function clear() {
-    onChange('');
+    if (onClear) onClear();
+    else onChange('');
     // The Clear button disappears once the box is empty, so put focus back in the box
     // (otherwise keyboard users would be dropped at the top of the page).
-    inputRef.current?.focus();
+    ref.current?.focus();
   }
 
   return (
@@ -23,7 +27,7 @@ export default function SearchBar({ value, onChange }) {
       placeholder="e.g. char or 25"
       value={value}
       onChange={(event) => onChange(event.target.value)}
-      inputRef={inputRef}
+      inputRef={ref}
       error={!valid}
       // MUI links this text to the field (aria-describedby) and marks the field aria-invalid.
       helperText={valid ? undefined : SEARCH_ERROR}
