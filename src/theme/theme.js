@@ -25,6 +25,8 @@ export const colors = {
 // rem units keep text resizable when the user changes the browser's font size.
 const small = { fontSize: '1rem', lineHeight: 1.25 }; // 16 px on 20 px lines
 const large = { fontSize: '2rem', lineHeight: 1.125 }; // 32 px on 36 px lines
+// The one exception: the mockups show card names and panel titles at 24 px.
+const medium = { fontSize: '1.5rem', lineHeight: 1.1667 }; // 24 px on 28 px lines
 // Headings are uppercase through CSS only: the text stays in normal case,
 // so screen readers don't spell "POKÉDEX" out letter by letter.
 const heading = { fontWeight: 700, textTransform: 'uppercase' };
@@ -46,6 +48,17 @@ export const pixelOutline = (color = `var(--pixel-outline, ${colors.ink})`, widt
 // Faint horizontal scanlines (a 2 px light line every 4 px), drawn over the header and title strips.
 export const scanlines = (opacity = 0.07) =>
   `repeating-linear-gradient(180deg, rgba(255,255,255,${opacity}) 0 2px, transparent 2px 4px)`;
+
+// The checkered background behind sprites and artwork (two offset diagonal patterns).
+export const checkerboard = {
+  backgroundColor: colors.checker,
+  backgroundImage: [
+    'linear-gradient(45deg, #D5E1F6 25%, transparent 25%, transparent 75%, #D5E1F6 75%)',
+    'linear-gradient(45deg, #D5E1F6 25%, transparent 25%, transparent 75%, #D5E1F6 75%)',
+  ].join(', '),
+  backgroundSize: '16px 16px',
+  backgroundPosition: '0 0, 8px 8px',
+};
 
 // A pixel button face: a light top edge (4 px), the flat face, then a dark bottom edge (6 px).
 export const buttonFace = ({ face, top, bottom, text, textShadow }) => ({
@@ -74,7 +87,7 @@ let theme = createTheme({
     fontWeightMedium: 700,
     h1: { ...large, ...heading, letterSpacing: '2px' },
     h2: { ...large, ...heading, letterSpacing: '1px' },
-    h3: { ...small, ...heading, letterSpacing: '1px' },
+    h3: { ...medium, ...heading, letterSpacing: '1px' }, // card names, panel titles
     h4: { ...small, ...heading, letterSpacing: '1px' },
     h5: { ...small, ...heading, letterSpacing: '1px' },
     h6: { ...small, ...heading, letterSpacing: '1px' },
@@ -210,6 +223,24 @@ theme = createTheme(theme, {
     },
     MuiCard: {
       defaultProps: { variant: 'outlined' },
+    },
+
+    // Loading placeholders: the design's pale blue blocks, square, and still for users
+    // who ask their system for less motion.
+    MuiSkeleton: {
+      defaultProps: { variant: 'rectangular' },
+      styleOverrides: {
+        root: {
+          backgroundColor: '#C3D0EC',
+          '@media (prefers-reduced-motion: reduce)': { animation: 'none' },
+        },
+      },
+    },
+
+    // This app only runs in the browser, so useMediaQuery can read the screen size on the
+    // very first render (no "phone layout, then desktop layout" flicker).
+    MuiUseMediaQuery: {
+      defaultProps: { noSsr: true },
     },
 
     // Chips (type labels, "On team", "Hidden", the team count): square, bold, uppercase,
