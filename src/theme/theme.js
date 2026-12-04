@@ -211,6 +211,28 @@ theme = createTheme(theme, {
     MuiCard: {
       defaultProps: { variant: 'outlined' },
     },
+
+    // Chips (type labels, "On team", "Hidden", the team count): square, bold, uppercase,
+    // 20 px tall, with a 2 px pixel outline. size="small" is the tighter version for phone cards.
+    MuiChip: {
+      styleOverrides: {
+        root: {
+          height: 20,
+          borderRadius: 0,
+          fontSize: '1rem',
+          lineHeight: 1,
+          fontWeight: 700,
+          textTransform: 'uppercase',
+          letterSpacing: '1px',
+          boxShadow: pixelOutline(undefined, 2),
+          variants: [{ props: { size: 'small' }, style: { letterSpacing: 0 } }],
+        },
+        label: {
+          padding: '0 8px',
+          variants: [{ props: { size: 'small' }, style: { padding: '0 5px' } }],
+        },
+      },
+    },
   },
 });
 
