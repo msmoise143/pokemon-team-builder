@@ -49,6 +49,20 @@ export const pixelOutline = (color = `var(--pixel-outline, ${colors.ink})`, widt
 export const scanlines = (opacity = 0.07) =>
   `repeating-linear-gradient(180deg, rgba(255,255,255,${opacity}) 0 2px, transparent 2px 4px)`;
 
+// The coloured title strip at the top of every panel (cobalt), and of error boxes (red).
+export const titleStrip = (background = colors.cobalt, color = colors.cream) => ({
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'space-between',
+  gap: 2,
+  minHeight: 48,
+  px: 2.25,
+  bgcolor: background,
+  backgroundImage: scanlines(),
+  color,
+  borderBottom: `3px solid ${colors.ink}`,
+});
+
 // The checkered background behind sprites and artwork (two offset diagonal patterns).
 export const checkerboard = {
   backgroundColor: colors.checker,

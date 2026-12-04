@@ -1,31 +1,19 @@
 import { Box, Paper, Typography } from '@mui/material';
 import { useId } from 'react';
-import { colors, scanlines } from '../../theme/theme.js';
+import { colors, titleStrip } from '../../theme/theme.js';
 
 // The design's "window": a cream panel (MUI Paper, styled in the theme) with a cobalt title strip.
 // Used on every page. titleComponent is the heading level: 'h1' for a page title (large text),
-// 'h2' or 'h3' for a section (small text). Any other props (such as sx) go to the Paper.
-export default function Panel({ title, titleComponent = 'h2', children, ...paperProps }) {
+// 'h2' or 'h3' for a section. `aside` is optional short text on the right of the strip
+// (hidden on phones, as in the mobile mockups). Any other props (such as sx) go to the Paper.
+export default function Panel({ title, titleComponent = 'h2', aside, children, ...paperProps }) {
   // useId makes an id that's unique on the page, so the section can be named by its heading.
   const titleId = useId();
   const isPageTitle = titleComponent === 'h1';
 
   return (
     <Paper component="section" aria-labelledby={titleId} {...paperProps}>
-      <Box
-        sx={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          gap: 2,
-          minHeight: 48,
-          px: 2.25,
-          bgcolor: colors.cobalt,
-          backgroundImage: scanlines(),
-          color: colors.cream,
-          borderBottom: `3px solid ${colors.ink}`,
-        }}
-      >
+      <Box sx={titleStrip()}>
         <Typography
           id={titleId}
           component={titleComponent}
@@ -37,6 +25,9 @@ export default function Panel({ title, titleComponent = 'h2', children, ...paper
         >
           {title}
         </Typography>
+        {aside && (
+          <Typography sx={{ display: { xs: 'none', sm: 'block' }, textAlign: 'right' }}>{aside}</Typography>
+        )}
       </Box>
       {children}
     </Paper>
