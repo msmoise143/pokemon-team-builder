@@ -299,7 +299,7 @@ Versions at planning time: React 19.3 · Vite 8.4 · React Router 8.5 · MUI 9.6
 
 ### 2.1 `TypeChip` (20 min)
 
-- [ ] `src/components/pokemon/TypeChip.jsx`: an MUI `Chip` with
+- [x] `src/components/pokemon/TypeChip.jsx`: an MUI `Chip` with
   - `bgcolor: typeColors[type]`
   - `color`: ink or cream, whichever has the higher `getContrastRatio()` against the type colour (import it from `@mui/material/styles`). This is the same rule the design uses.
   - `label={formatName(type)}` and a `size` prop
@@ -309,62 +309,62 @@ Versions at planning time: React 19.3 · Vite 8.4 · React Router 8.5 · MUI 9.6
 
 ### 2.2 `StatBar`, `PokemonCard` and `PokemonCardSkeleton` (60 min)
 
-- [ ] `src/components/pokemon/StatBar.jsx` (moved here from 2.9, because the cards now show stats):
+- [x] `src/components/pokemon/StatBar.jsx` (moved here from 2.9, because the cards now show stats):
   - A short label (HP, ATK, DEF, SPA, SPD, SPE), the bar and the number
   - ``<LinearProgress variant="determinate" value={(value / 255) * 100} aria-label={fullLabel} aria-valuetext={`${value} out of 255`} />``, styled as the design's HP bar
   - Bar colour by value: green ≥ 90, yellow 60–89, red < 60 (see "Stat bars" in `states.png`)
   - A `size` prop: `small` on cards, `large` on the detail page
-- [ ] `PokemonCard` (presentational, data comes in through props):
+- [x] `PokemonCard` (presentational, data comes in through props):
   - ``CardActionArea component={RouterLink} to={`/pokemon/${pokemon.name}`}``, containing:
     - A title bar in the first type's colour, with the name as `Typography component="h3"` and the number via `formatDexNumber`
     - The sprite on the checkered background: `<img alt="" width={96} height={96} loading="lazy">`, or a placeholder when `sprite` is `null`. (The "On team" badge is added here in 3.5.)
     - The type chips, six `StatBar`s and the total
   - `CardActions` **below** the link, which stays empty until Day 3 (the button must **not** go inside the link)
-- [ ] `PokemonCardSkeleton`: same outer size and layout (see "Card · loading" in `states.png`).
-- [ ] Try it with a hard-coded Pokémon object, then remove that.
+- [x] `PokemonCardSkeleton`: same outer size and layout (see "Card · loading" in `states.png`).
+- [x] Try it with a hard-coded Pokémon object, then remove that.
 
 **Commit:** `Add stat bar, Pokémon card and skeleton components`
 
 ### 2.3 Grid and first page (40 min)
 
-- [ ] `src/components/feedback/ErrorState.jsx`: `Alert severity="error"` with a message and a **Retry** button, styled like "Pokédex · couldn't load" in `states.png` (red title strip "Connection problem"). Support a `compact` variant for cards ("Card · failed to load": "Couldn't load #0025" + Retry).
-- [ ] `PokemonGrid`: `Box component="ul"` with `display: 'grid'`, `gridTemplateColumns: { xs: 'repeat(2, 1fr)', md: 'repeat(3, 1fr)' }` (the design's 2 and 3 columns), `gap: 3`, `listStyle: 'none'`, `p: 0` and `m: 0`. Each item is `component="li"`.
-- [ ] `PokemonGridItem({ name })`: `usePokemon(name)` → skeleton, compact error (with retry) or card.
-- [ ] `PokedexPage`: index loading → 24 skeletons; error → `ErrorState`; success → a grid of the first 24 entries.
+- [x] `src/components/feedback/ErrorState.jsx`: `Alert severity="error"` with a message and a **Retry** button, styled like "Pokédex · couldn't load" in `states.png` (red title strip "Connection problem"). Support a `compact` variant for cards ("Card · failed to load": "Couldn't load #0025" + Retry).
+- [x] `PokemonGrid`: `Box component="ul"` with `display: 'grid'`, `gridTemplateColumns: { xs: 'repeat(2, 1fr)', md: 'repeat(3, 1fr)' }` (the design's 2 and 3 columns), `gap: 3`, `listStyle: 'none'`, `p: 0` and `m: 0`. Each item is `component="li"`.
+- [x] `PokemonGridItem({ name })`: `usePokemon(name)` → skeleton, compact error (with retry) or card.
+- [x] `PokedexPage`: index loading → 12 skeletons; error → `ErrorState`; success → a grid of the first 12 entries (12 per page, see `plan.md` §11).
 
 **Commit:** `Show first page of Pokédex from PokéAPI`
 
 ### 2.4 Pagination stored in the URL (40 min)
 
-- [ ] `src/utils/search.js`: `paginate(items, page, pageSize)` → `{ pageItems, page, pageCount, start, end }`. Clamp the page to the range `1…pageCount`, and treat NaN as 1.
-- [ ] In `PokedexPage`, read `page` with `useSearchParams()`.
-- [ ] Use `<Pagination count={pageCount} page={page} onChange={…} />`. In `onChange`, update `page` while **keeping** the other params, then scroll to the top and focus the results heading (`useRef` + `tabIndex={-1}`).
-- [ ] Style it like the design's pagination (pixel buttons, current page in yellow) with a `MuiPaginationItem` override in the theme.
-- [ ] Results heading: `<Typography component="h2" variant="body2" aria-live="polite">Showing 25–48 of 1,025 Pokémon</Typography>`.
-- [ ] Try `/?page=3`, `/?page=999` and `/?page=abc`.
+- [x] `src/utils/search.js`: `paginate(items, page, pageSize)` → `{ pageItems, page, pageCount, start, end }`. Clamp the page to the range `1…pageCount`, and treat NaN as 1.
+- [x] In `PokedexPage`, read `page` with `useSearchParams()`.
+- [x] Use `<Pagination count={pageCount} page={page} onChange={…} />`. In `onChange`, update `page` while **keeping** the other params, then scroll to the top and focus the results heading (`useRef` + `tabIndex={-1}`).
+- [x] Style it like the design's pagination (pixel buttons, current page in yellow) with a `MuiPaginationItem` override in the theme.
+- [x] Results heading: `<Typography component="h2" variant="body2" aria-live="polite">Showing 13–24 of 1,025 Pokémon</Typography>`.
+- [x] Try `/?page=3`, `/?page=999` and `/?page=abc`.
 
 **Commit:** `Add URL-based pagination to the Pokédex`
 
 ### 2.5 Vitest and the search helpers (30 min)
 
-- [ ] Run `npm i -D vitest`. In `package.json`, add the scripts `"test": "vitest"` and `"test:run": "vitest run"`.
-- [ ] In `src/utils/search.js`, add:
+- [x] Run `npm i -D vitest`. In `package.json`, add the scripts `"test": "vitest"` and `"test:run": "vitest run"`.
+- [x] In `src/utils/search.js`, add:
   - `normalizeQuery(text)`: trim, lower-case, remove `.` and `'`, turn spaces into `-`, strip a leading `#`
   - `matchesQuery(entry, query)`: if the query is all digits, compare it with `id`; otherwise check whether the name contains it
-- [ ] `src/utils/search.test.js`: import `describe`, `it` and `expect` **from `'vitest'`** (keeps ESLint happy). Test `"  Mr. Mime "`, `"char"`, `"25"`, `"#025"`, `paginate` slices and clamping.
-- [ ] Run `npm run test:run`: everything should be green.
+- [x] `src/utils/search.test.js`: import `describe`, `it` and `expect` **from `'vitest'`** (keeps ESLint happy). Test `"  Mr. Mime "`, `"char"`, `"25"`, `"#025"`, `paginate` slices and clamping.
+- [x] Run `npm run test:run`: everything should be green.
 
 **Commit:** `Set up Vitest and test search helpers`
 
 ### 2.6 `SearchBar` with debounce (45 min)
 
-- [ ] `src/hooks/useDebounce.js`: `setTimeout` in an effect, with `clearTimeout` in the cleanup.
-- [ ] `SearchBar` (controlled):
+- [x] `src/hooks/useDebounce.js`: `setTimeout` in an effect, with `clearTimeout` in the cleanup.
+- [x] `SearchBar` (controlled):
   - `TextField` with `label="Search Pokémon"`, `type="search"`, `helperText="Name or number, e.g. pikachu or 25"`
   - `slotProps={{ input: { startAdornment: <SearchIcon/>, endAdornment: value && <IconButton aria-label="Clear search">… } }, htmlInput: { maxLength: 30 } }}`
   - If the text has invalid characters: set `error` and show the helper text from `plan.md` §5, and **don't** filter
   - The design's field style: the label sits above a square white box with a 3 px ink outline, and errors show in red with a "!" marker (see "Team name · validation error" in `states.png`). Do this once as `MuiInputLabel` / `MuiOutlinedInput` / `MuiFormHelperText` overrides in the theme, so the forms on Day 3 get it for free.
-- [ ] In `PokedexPage`:
+- [x] In `PokedexPage`:
   - Local `query` state starts from `?q=`
   - The debounced value updates the URL with `setSearchParams({ q, page: '1' }, { replace: true })` (remove `q` when it is empty)
   - Then filter the index with `matchesQuery`, then `paginate`
@@ -373,43 +373,43 @@ Versions at planning time: React 19.3 · Vite 8.4 · React Router 8.5 · MUI 9.6
 
 ### 2.7 Empty state (15 min)
 
-- [ ] `src/components/feedback/EmptyState.jsx` takes an icon, `title`, `message` and an optional `action`.
-- [ ] No search results → `EmptyState` saying `No Pokémon match "xyz"`, with a **Clear search** button.
+- [x] `src/components/feedback/EmptyState.jsx` takes an icon, `title`, `message` and an optional `action`.
+- [x] No search results → `EmptyState` saying `No Pokémon match "xyz"`, with a **Clear search** button.
 
 **Commit:** `Add empty state for searches with no results`
 
 ### 2.8 Detail page: data and states (40 min)
 
-- [ ] `PokemonDetailPage`: `const { name } = useParams()` → `usePokemon(name.toLowerCase())`.
-- [ ] Handle each state:
+- [x] `PokemonDetailPage`: `const { name } = useParams()` → `usePokemon(name.toLowerCase())`.
+- [x] Handle each state:
   - **Loading:** a skeleton layout
   - **`error.status === 404`:** an `EmptyState` saying "We couldn't find a Pokémon called …" with a button back to the Pokédex
   - **Any other error:** `ErrorState` with Retry
-- [ ] Success: a Back button, then the `h1` name, number and type chips, plus `<title>{displayName} · Pokémon Team Builder</title>`.
-- [ ] Back button: if `location.key !== 'default'`, call `navigate(-1)`, which keeps your search and page. Otherwise navigate to `/`.
+- [x] Success: a Back button, then the `h1` name, number and type chips, plus `<title>{displayName} · Pokémon Team Builder</title>`.
+- [x] Back button: if `location.key !== 'default'`, call `navigate(-1)`, which keeps your search and page. Otherwise navigate to `/`.
 
 **Commit:** `Add Pokémon detail page with loading and error states`
 
 ### 2.9 Detail page: content (45 min)
 
-- [ ] Two-column `Grid` (`size={{ xs: 12, md: 5 }}` and `size={{ xs: 12, md: 7 }}`).
-- [ ] Artwork `<img>` with `alt="Official artwork of Charizard"` and `max-width: 100%`.
-- [ ] **Profile** (`h2`): height and weight, plus abilities as a list with a "Hidden" chip on the hidden ability.
-- [ ] Follow `detail-desktop.png`: a top panel with the name strip in the first type's colour, then **Back to Pokédex**, the type chips and (on Day 3) **Add to team** in one row; the artwork panel on the left; **Profile** and **Base stats** panels on the right. On `xs`, use the stacked order in `detail-mobile.png`.
-- [ ] **Base stats** (`h2`): six `StatBar`s (from 2.2) with `size="large"`, plus the total.
+- [x] Two-column `Grid` (`size={{ xs: 12, md: 5 }}` and `size={{ xs: 12, md: 7 }}`).
+- [x] Artwork `<img>` with `alt="Official artwork of Charizard"` and `max-width: 100%`.
+- [x] **Profile** (`h2`): height and weight, plus abilities as a list with a "Hidden" chip on the hidden ability.
+- [x] Follow `detail-desktop.png`: a top panel with the name strip in the first type's colour, then **Back to Pokédex**, the type chips and (on Day 3) **Add to team** in one row; the artwork panel on the left; **Profile** and **Base stats** panels on the right. On `xs`, use the stacked order in `detail-mobile.png`.
+- [x] **Base stats** (`h2`): six `StatBar`s (from 2.2) with `size="large"`, plus the total.
 
 **Commit:** `Show artwork, profile and base stats on detail page`
 
 ### 2.10 Responsive check (20 min)
 
-- [ ] In DevTools device mode, check 360, 768 and 1280 px on the Pokédex and detail pages.
-- [ ] Fix any overflow: long names wrap, images keep their ratio, and there is no horizontal scroll.
+- [x] In DevTools device mode, check 360, 768 and 1280 px on the Pokédex and detail pages.
+- [x] Fix any overflow: long names wrap, images keep their ratio, and there is no horizontal scroll.
 
 **Commit:** `Improve Pokédex and detail layout on small screens`
 
 ### 2.11 End of Day 2 (10 min)
 
-- [ ] `npm run lint`, `npm run test:run` and `npm run build` all pass. Tick the boxes.
+- [x] `npm run lint`, `npm run test:run` and `npm run build` all pass. Tick the boxes.
 
 **Commit:** `Update roadmap after day 2` → `git push`
 
@@ -729,7 +729,7 @@ Be ready to explain these, pointing at your own code:
 | Day | Chapter | Steps | Done |
 |---|---|---|---|
 | Thu 3 Dec | 1 · Foundations | 1.1–1.12 | ☑ |
-| Fri 4 Dec | 2 · Pokédex & details | 2.1–2.11 | ☐ |
+| Fri 4 Dec | 2 · Pokédex & details | 2.1–2.11 | ☑ |
 | Sat 5 Dec | 3 · Team | 3.1–3.14 | ☐ |
 | Sun 6 Dec | 4 · Extras, quality & docs | 4.1–4.12 | ☐ |
 | Mon 7 Dec | Submit | — | ☐ |

@@ -14,7 +14,7 @@ Planning a team usually means opening six wiki tabs and working out type matchup
 
 <!-- TODO (Day 4): tick only what is really finished; move unfinished items to "Known limitations". -->
 
-- **Pokédex:** browse every Pokémon species (default forms) as cards, 24 per page, with the page number kept in the URL.
+- **Pokédex:** browse every Pokémon species (default forms) as cards, 12 per page, with the page number kept in the URL.
 - **Search** by name (partial, case-insensitive) or Pokédex number, debounced and kept in the URL.
 - **Detail page** with artwork, types, abilities (hidden ability marked), height, weight and base stats.
 - **Team builder:** add or remove Pokémon from cards or detail pages, with a six-member limit and no duplicates.
