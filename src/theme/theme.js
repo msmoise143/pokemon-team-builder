@@ -49,6 +49,19 @@ export const pixelOutline = (color = `var(--pixel-outline, ${colors.ink})`, widt
 export const scanlines = (opacity = 0.07) =>
   `repeating-linear-gradient(180deg, rgba(255,255,255,${opacity}) 0 2px, transparent 2px 4px)`;
 
+// Hides text visually but keeps it for screen readers (e.g. a heading while a page loads).
+export const visuallyHidden = {
+  position: 'absolute',
+  width: 1,
+  height: 1,
+  padding: 0,
+  margin: -1,
+  overflow: 'hidden',
+  clip: 'rect(0 0 0 0)',
+  whiteSpace: 'nowrap',
+  border: 0,
+};
+
 // The coloured title strip at the top of every panel (cobalt), and of error boxes (red).
 export const titleStrip = (background = colors.cobalt, color = colors.cream) => ({
   display: 'flex',

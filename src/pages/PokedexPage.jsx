@@ -130,7 +130,16 @@ export default function PokedexPage() {
     <>
       <title>Pokédex · Pokémon Team Builder</title>
       <Stack spacing={3}>
-        <Panel title="Pokédex" titleComponent="h1" aside="Find Pokémon and add them to your team.">
+        <Panel
+          title="Pokédex"
+          titleComponent="h1"
+          aside={
+            // The tagline is hidden on phones, as in pokedex-mobile.png.
+            <Typography sx={{ display: { xs: 'none', sm: 'block' }, textAlign: 'right' }}>
+              Find Pokémon and add them to your team.
+            </Typography>
+          }
+        >
           <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2, p: 2.5 }}>
             {/* The type filter (S1, Day 4) goes beside the search box. */}
             <SearchBar value={searchText} onChange={setSearchText} onClear={clearSearch} inputRef={searchInputRef} />

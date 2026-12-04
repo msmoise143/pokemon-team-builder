@@ -31,6 +31,9 @@ export default function PokemonCard({ pokemon }) {
       <CardActionArea
         component={RouterLink}
         to={`/pokemon/${pokemon.name}`}
+        // Tells the detail page we came from the Pokédex, so its "Back to Pokédex" button can
+        // simply go back in history and land on the same search and page.
+        state={{ fromPokedex: true }}
         // Name the link "Charizard #0006" only, instead of every chip and stat inside it.
         aria-labelledby={`${nameId} ${numberId}`}
         sx={{

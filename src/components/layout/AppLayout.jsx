@@ -1,11 +1,26 @@
 import { Box, Button, Container } from '@mui/material';
-import { Outlet } from 'react-router';
+import { useEffect, useEffectEvent } from 'react';
+import { Outlet, useLocation, useNavigationType } from 'react-router';
 import { colors, pixelOutline } from '../../theme/theme.js';
 import AppFooter from './AppFooter.jsx';
 import AppHeader from './AppHeader.jsx';
 
 // The frame shared by every page. <Outlet /> is where the current page renders.
 export default function AppLayout() {
+  // Opening a new page starts at the top (a single-page app would otherwise keep the old
+  // scroll position). Not on Back/Forward ("POP"), where the browser restores the position.
+  // Only the path counts: changing ?q= or ?page= on the same page doesn't scroll.
+  const { pathname } = useLocation();
+  const navigationType = useNavigationType();
+  // An effect event reads the latest navigation type without re-running the effect
+  // when only the type changes (it does, e.g., while typing a search).
+  const scrollToTopIfNew = useEffectEvent(() => {
+    if (navigationType !== 'POP') window.scrollTo({ top: 0 });
+  });
+  useEffect(() => {
+    scrollToTopIfNew();
+  }, [pathname]);
+
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column', minHeight: '100vh' }}>
       {/* The first thing Tab reaches: hidden above the screen until it has focus. */}

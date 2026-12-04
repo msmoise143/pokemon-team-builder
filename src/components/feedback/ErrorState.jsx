@@ -9,6 +9,7 @@ export default function ErrorState({
   message,
   onRetry,
   title = 'Connection problem',
+  titleComponent = 'h2', // 'h1' when the error is all the page shows
   compact = false,
   retryLabel, // a fuller name for the button, e.g. "Retry loading #0025"
 }) {
@@ -65,7 +66,7 @@ export default function ErrorState({
       sx={{ ...panelColors, display: 'block', p: 0, '& .MuiAlert-message': { p: 0, overflow: 'visible' } }}
     >
       <AlertTitle
-        component="h2"
+        component={titleComponent}
         variant="h3"
         sx={{
           ...titleStrip(colors.red),
