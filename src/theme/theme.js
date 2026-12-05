@@ -76,6 +76,19 @@ export const titleStrip = (background = colors.cobalt, color = colors.cream) => 
   borderBottom: `3px solid ${colors.ink}`,
 });
 
+// A dialog's title strip (states.png): a Panel strip with a 24 px title in normal case.
+// The shadow is a darker shade of the strip (navy for cobalt, dark red for the red strip).
+export const dialogTitle = (background = colors.cobalt, shadow = colors.navy) => ({
+  ...titleStrip(background),
+  py: 1,
+  fontSize: '1.5rem',
+  lineHeight: 1.1667,
+  fontWeight: 700,
+  textTransform: 'none',
+  letterSpacing: '1px',
+  textShadow: `1px 1px 0 ${shadow}`,
+});
+
 // The checkered background behind sprites and artwork (two offset diagonal patterns).
 export const checkerboard = {
   backgroundColor: colors.checker,
@@ -352,6 +365,15 @@ theme = createTheme(theme, {
 
     // Loading placeholders: the design's pale blue blocks, square, and still for users
     // who ask their system for less motion.
+    // Dialogs (states.png): the page dims behind ink at 72 % (measured on the design),
+    // and the window is a square pixel panel, like every Paper.
+    MuiDialog: {
+      styleOverrides: {
+        backdrop: { backgroundColor: 'rgba(30, 35, 71, 0.72)' },
+        paper: { margin: 16, width: 'calc(100% - 32px)' },
+      },
+    },
+
     MuiSkeleton: {
       defaultProps: { variant: 'rectangular' },
       styleOverrides: {

@@ -1,5 +1,5 @@
 import { Box, Button, Stack, Typography } from '@mui/material';
-import { useEffect, useId, useRef } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { Link as RouterLink } from 'react-router';
 import EmptyState from '../components/feedback/EmptyState.jsx';
 import FeedbackSnackbar from '../components/feedback/FeedbackSnackbar.jsx';
@@ -7,6 +7,7 @@ import { PixelEmptyTeamIcon } from '../components/icons/PixelIcons.jsx';
 import Panel from '../components/layout/Panel.jsx';
 import { cardGridSx } from '../components/pokemon/cardStyles.js';
 import EmptySlotCard from '../components/team/EmptySlotCard.jsx';
+import NicknameDialog from '../components/team/NicknameDialog.jsx';
 import TeamMemberCard from '../components/team/TeamMemberCard.jsx';
 import TeamNameForm from '../components/team/TeamNameForm.jsx';
 import { MAX_TEAM_SIZE } from '../context/teamReducer.js';
@@ -18,7 +19,7 @@ import { formatMemberName } from '../utils/format.js';
 // The team page (team-desktop.png, team-mobile.png): the team panel, then all six slots
 // (members first, then empty ones) in one list, then the summary.
 export default function TeamPage() {
-  const { team, removeMember, renameTeam } = useTeam();
+  const { team, removeMember, renameTeam, setNickname } = useTeam();
   const [feedback, showFeedback] = useFeedback();
   const membersHeadingId = useId();
   const count = team.members.length;
@@ -40,6 +41,24 @@ export default function TeamPage() {
   function handleRename(name) {
     renameTeam(name);
     showFeedback('Team name saved');
+  }
+
+  // The nickname dialog: which member it's for, and whether it's open. The member stays
+  // set while it closes, so its title doesn't go blank during the closing animation.
+  const [nicknameDialog, setNicknameDialog] = useState({ open: false, member: null });
+
+  function closeNicknameDialog() {
+    setNicknameDialog((dialog) => ({ ...dialog, open: false }));
+  }
+
+  function handleSaveNickname(member, nickname) {
+    setNickname(member.id, nickname);
+    closeNicknameDialog();
+    showFeedback(
+      nickname
+        ? `Nickname saved: ${formatMemberName({ ...member, nickname })}`
+        : `${member.displayName} has no nickname now`,
+    );
   }
 
   function handleRemove(member) {
@@ -94,7 +113,11 @@ export default function TeamPage() {
               <Box component="ul" sx={cardGridSx}>
                 {team.members.map((member) => (
                   <Box component="li" key={member.id} sx={{ minWidth: 0 }}>
-                    <TeamMemberCard member={member} onRemove={handleRemove} />
+                    <TeamMemberCard
+                      member={member}
+                      onRemove={handleRemove}
+                      onEditNickname={(selected) => setNicknameDialog({ open: true, member: selected })}
+                    />
                   </Box>
                 ))}
                 {emptySlots.map((slot) => (
@@ -114,6 +137,12 @@ export default function TeamPage() {
           </>
         )}
       </Stack>
+      <NicknameDialog
+        open={nicknameDialog.open}
+        member={nicknameDialog.member}
+        onSave={handleSaveNickname}
+        onClose={closeNicknameDialog}
+      />
       <FeedbackSnackbar {...feedback} />
     </>
   );
