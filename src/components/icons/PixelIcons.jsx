@@ -13,6 +13,15 @@ export function PixelSearchIcon(props) {
   );
 }
 
+// A pixel ✓ for success messages (the snackbar in states.png).
+export function PixelCheckIcon(props) {
+  return (
+    <SvgIcon viewBox="0 0 12 12" shapeRendering="crispEdges" {...props}>
+      <path d="M9 2h2v2H9z M8 4h2v1H8z M7 5h2v1H7z M1 6h2v1H1z M6 6h2v1H6z M2 7h2v1H2z M5 7h2v1H5z M3 8h3v1H3z M4 9h1v1H4z" />
+    </SvgIcon>
+  );
+}
+
 // A pixel ✕ for "clear" and "close" buttons.
 export function PixelCloseIcon(props) {
   return (

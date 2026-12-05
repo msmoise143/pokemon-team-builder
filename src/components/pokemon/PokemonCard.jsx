@@ -1,6 +1,8 @@
-import { Box, Card, CardActionArea, CardActions, Typography, useMediaQuery } from '@mui/material';
+import { Box, Card, CardActionArea, CardActions, Chip, Typography, useMediaQuery } from '@mui/material';
 import { useId } from 'react';
 import { Link as RouterLink } from 'react-router';
+import { useTeam } from '../../hooks/useTeam.js';
+import TeamToggleButton from '../team/TeamToggleButton.jsx';
 import { colors, scanlines } from '../../theme/theme.js';
 import { typeColor, typeTextColor } from '../../theme/typeColors.js';
 import { formatDexNumber } from '../../utils/format.js';
@@ -16,14 +18,19 @@ import {
 import StatBar from './StatBar.jsx';
 import TypeChip from './TypeChip.jsx';
 
-// One Pokémon in the grid (see pokedex-desktop.png). Presentational: data comes in through props.
-// The top part is ONE link to the detail page. The team button (Day 3) goes in CardActions,
+// One Pokémon in the grid (see pokedex-desktop.png). The data comes in through props;
+// whether it's in the team comes from useTeam().
+// The top part is ONE link to the detail page. The team button goes in CardActions,
 // BELOW the link and never inside it: a button inside a link is invalid HTML.
-export default function PokemonCard({ pokemon }) {
+// onTeamChange(message) is called when the button adds or removes this Pokémon.
+export default function PokemonCard({ pokemon, onTeamChange }) {
   const nameId = useId();
   const numberId = useId();
-  // Phones get the tighter chips and stat labels from pokedex-mobile.png.
+  const badgeId = useId();
+  // Phones get the tighter chips, stat labels and button text from pokedex-mobile.png.
   const compact = useMediaQuery((theme) => theme.breakpoints.down('sm'));
+  const { isInTeam } = useTeam();
+  const inTeam = isInTeam(pokemon.id);
   const mainType = pokemon.types[0];
 
   return (
@@ -34,8 +41,8 @@ export default function PokemonCard({ pokemon }) {
         // Tells the detail page we came from the Pokédex, so its "Back to Pokédex" button can
         // simply go back in history and land on the same search and page.
         state={{ fromPokedex: true }}
-        // Name the link "Charizard #0006" only, instead of every chip and stat inside it.
-        aria-labelledby={`${nameId} ${numberId}`}
+        // Name the link "Charizard #0006" (+ "On team") only, instead of every chip and stat inside it.
+        aria-labelledby={inTeam ? `${nameId} ${numberId} ${badgeId}` : `${nameId} ${numberId}`}
         sx={{
           flex: 1,
           display: 'flex',
@@ -73,6 +80,20 @@ export default function PokemonCard({ pokemon }) {
         </Box>
 
         <Box sx={spriteAreaSx}>
+          {inTeam && (
+            <Chip
+              id={badgeId}
+              label="On team"
+              size={compact ? 'small' : 'medium'}
+              sx={{
+                position: 'absolute',
+                top: { xs: 8, sm: 14 },
+                right: { xs: 8, sm: 16 },
+                bgcolor: colors.badge,
+                color: colors.ink,
+              }}
+            />
+          )}
           {pokemon.sprite ? (
             <Box
               component="img"
@@ -129,8 +150,9 @@ export default function PokemonCard({ pokemon }) {
         </Box>
       </CardActionArea>
 
-      {/* Day 3: the Add / Remove team button goes here. */}
-      <CardActions sx={cardActionsSx} />
+      <CardActions sx={cardActionsSx}>
+        <TeamToggleButton pokemon={pokemon} onChange={onTeamChange} short={compact} fullWidth />
+      </CardActions>
     </Card>
   );
 }

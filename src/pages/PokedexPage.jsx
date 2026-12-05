@@ -3,12 +3,16 @@ import { useEffect, useEffectEvent, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router';
 import EmptyState from '../components/feedback/EmptyState.jsx';
 import ErrorState from '../components/feedback/ErrorState.jsx';
+import FeedbackSnackbar from '../components/feedback/FeedbackSnackbar.jsx';
 import { PixelSearchIcon } from '../components/icons/PixelIcons.jsx';
 import Panel from '../components/layout/Panel.jsx';
 import PokemonGrid from '../components/pokemon/PokemonGrid.jsx';
 import SearchBar from '../components/pokemon/SearchBar.jsx';
+import TeamFullNotice from '../components/team/TeamFullNotice.jsx';
 import { useDebounce } from '../hooks/useDebounce.js';
+import { useFeedback } from '../hooks/useFeedback.js';
 import { usePokemonIndex } from '../hooks/usePokemon.js';
+import { useTeam } from '../hooks/useTeam.js';
 import { formatNumber } from '../utils/format.js';
 import { isValidSearch, matchesQuery, normalizeQuery, paginate } from '../utils/search.js';
 
@@ -17,6 +21,8 @@ const PAGE_SIZE = 12;
 
 export default function PokedexPage() {
   const { entries, status, retry } = usePokemonIndex();
+  const { isFull } = useTeam();
+  const [feedback, showFeedback] = useFeedback(); // "Charizard added to your team (3/6)"
   const [searchParams, setSearchParams] = useSearchParams();
   const compact = useMediaQuery((theme) => theme.breakpoints.down('sm'));
 
@@ -163,6 +169,9 @@ export default function PokedexPage() {
           </Box>
         </Panel>
 
+        {/* Explains why every Add button is disabled (testing.md E8). */}
+        {isFull && <TeamFullNotice />}
+
         {status === 'loading' && <PokemonGrid loadingCount={PAGE_SIZE} />}
         {status === 'error' && (
           <ErrorState
@@ -183,7 +192,7 @@ export default function PokedexPage() {
             }
           />
         )}
-        {status === 'success' && !noResults && <PokemonGrid entries={pageItems} />}
+        {status === 'success' && !noResults && <PokemonGrid entries={pageItems} onTeamChange={showFeedback} />}
 
         {status === 'success' && pageCount > 1 && (
           <Pagination
@@ -195,6 +204,7 @@ export default function PokedexPage() {
           />
         )}
       </Stack>
+      <FeedbackSnackbar {...feedback} />
     </>
   );
 }

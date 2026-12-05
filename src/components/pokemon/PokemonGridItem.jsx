@@ -6,7 +6,7 @@ import PokemonCardSkeleton from './PokemonCardSkeleton.jsx';
 
 // One grid cell. It loads its own Pokémon, so each card appears as soon as ITS data arrives,
 // and a failure only affects this card (with its own Retry), not the whole page.
-export default function PokemonGridItem({ name, id }) {
+export default function PokemonGridItem({ name, id, onTeamChange }) {
   const { pokemon, status, retry } = usePokemon(name);
 
   if (status === 'error') {
@@ -22,7 +22,7 @@ export default function PokemonGridItem({ name, id }) {
   }
 
   if (status === 'success') {
-    return <PokemonCard pokemon={pokemon} />;
+    return <PokemonCard pokemon={pokemon} onTeamChange={onTeamChange} />;
   }
 
   return <PokemonCardSkeleton />;

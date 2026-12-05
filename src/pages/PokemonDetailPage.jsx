@@ -2,13 +2,18 @@ import { Box, Button, Grid, Stack, Typography } from '@mui/material';
 import { Link as RouterLink, useLocation, useNavigate, useParams } from 'react-router';
 import EmptyState from '../components/feedback/EmptyState.jsx';
 import ErrorState from '../components/feedback/ErrorState.jsx';
+import FeedbackSnackbar from '../components/feedback/FeedbackSnackbar.jsx';
 import Panel from '../components/layout/Panel.jsx';
 import ArtworkPanel from '../components/pokemon/ArtworkPanel.jsx';
 import BaseStatsPanel from '../components/pokemon/BaseStatsPanel.jsx';
 import PokemonDetailSkeleton from '../components/pokemon/PokemonDetailSkeleton.jsx';
 import ProfilePanel from '../components/pokemon/ProfilePanel.jsx';
 import TypeChip from '../components/pokemon/TypeChip.jsx';
+import TeamFullNotice from '../components/team/TeamFullNotice.jsx';
+import TeamToggleButton from '../components/team/TeamToggleButton.jsx';
+import { useFeedback } from '../hooks/useFeedback.js';
 import { usePokemon } from '../hooks/usePokemon.js';
+import { useTeam } from '../hooks/useTeam.js';
 import { colors, pixelOutline, visuallyHidden } from '../theme/theme.js';
 import { typeColor, typeTextColor } from '../theme/typeColors.js';
 import { formatDexNumber, formatName } from '../utils/format.js';
@@ -17,6 +22,9 @@ export default function PokemonDetailPage() {
   // The ":name" part of /pokemon/:name. pokemonUrl() lower-cases it, so /pokemon/Pikachu works too.
   const { name } = useParams();
   const { pokemon, status, error, retry } = usePokemon(name);
+  // Hooks must run on every render, so these sit above the early returns below.
+  const [feedback, showFeedback] = useFeedback();
+  const { isFull, isInTeam } = useTeam();
 
   if (status === 'error' && error.status === 404) {
     // No such Pokémon: retrying won't help, so offer the way back instead (testing.md E5).
@@ -103,9 +111,16 @@ export default function PokemonDetailPage() {
                 <TypeChip key={type} type={type} />
               ))}
             </Box>
-            {/* Day 3: the "Add to team" button goes here. */}
+            <TeamToggleButton
+              pokemon={pokemon}
+              onChange={showFeedback}
+              sx={{ width: { xs: '100%', sm: 'auto' } }} // full width when stacked on phones
+            />
           </Box>
         </Panel>
+
+        {/* Explains the disabled "Team full" button (testing.md E8). */}
+        {isFull && !isInTeam(pokemon.id) && <TeamFullNotice />}
 
         {/* Two columns from 900 px (artwork 5/12, details 7/12), stacked on phones. */}
         <Grid container spacing={3} sx={{ alignItems: 'flex-start' }}>
@@ -120,6 +135,7 @@ export default function PokemonDetailPage() {
           </Grid>
         </Grid>
       </Stack>
+      <FeedbackSnackbar {...feedback} />
     </>
   );
 }

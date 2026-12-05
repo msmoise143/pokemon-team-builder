@@ -16,7 +16,7 @@ const listSx = {
 // The Pokédex grid. A real list (<ul>/<li>), so screen readers announce "list, 12 items".
 // Pass `entries` ([{ id, name }]) to show cards, or `loadingCount` to show that many
 // skeletons while the name index itself is still loading.
-export default function PokemonGrid({ entries = [], loadingCount = 0 }) {
+export default function PokemonGrid({ entries = [], loadingCount = 0, onTeamChange }) {
   if (loadingCount > 0) {
     return (
       <Box component="ul" sx={listSx}>
@@ -33,7 +33,7 @@ export default function PokemonGrid({ entries = [], loadingCount = 0 }) {
     <Box component="ul" sx={listSx}>
       {entries.map((entry) => (
         <Box component="li" key={entry.name} sx={{ minWidth: 0 }}>
-          <PokemonGridItem name={entry.name} id={entry.id} />
+          <PokemonGridItem name={entry.name} id={entry.id} onTeamChange={onTeamChange} />
         </Box>
       ))}
     </Box>
