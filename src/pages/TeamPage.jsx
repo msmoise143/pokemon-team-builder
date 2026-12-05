@@ -8,6 +8,7 @@ import Panel from '../components/layout/Panel.jsx';
 import { cardGridSx } from '../components/pokemon/cardStyles.js';
 import EmptySlotCard from '../components/team/EmptySlotCard.jsx';
 import TeamMemberCard from '../components/team/TeamMemberCard.jsx';
+import TeamNameForm from '../components/team/TeamNameForm.jsx';
 import { MAX_TEAM_SIZE } from '../context/teamReducer.js';
 import { useFeedback } from '../hooks/useFeedback.js';
 import { useTeam } from '../hooks/useTeam.js';
@@ -17,7 +18,7 @@ import { formatMemberName } from '../utils/format.js';
 // The team page (team-desktop.png, team-mobile.png): the team panel, then all six slots
 // (members first, then empty ones) in one list, then the summary.
 export default function TeamPage() {
-  const { team, removeMember } = useTeam();
+  const { team, removeMember, renameTeam } = useTeam();
   const [feedback, showFeedback] = useFeedback();
   const membersHeadingId = useId();
   const count = team.members.length;
@@ -36,6 +37,11 @@ export default function TeamPage() {
     }
   }, [count]);
 
+  function handleRename(name) {
+    renameTeam(name);
+    showFeedback('Team name saved');
+  }
+
   function handleRemove(member) {
     focusAfterRemove.current = true;
     removeMember(member.id);
@@ -47,12 +53,9 @@ export default function TeamPage() {
       <title>My team · Pokémon Team Builder</title>
       <Stack spacing={3}>
         <Panel title="My team" titleComponent="h1">
-          {/* The team name form (3.8) and the Clear team button (3.10) go here. */}
+          {/* The Clear team button (3.10) goes beside Save name. */}
           <Box sx={{ p: 2.5 }}>
-            <Typography variant="overline" component="p">
-              Team name
-            </Typography>
-            <Typography sx={{ overflowWrap: 'anywhere' }}>{team.name}</Typography>
+            <TeamNameForm initialName={team.name} onSave={handleRename} />
           </Box>
         </Panel>
 
