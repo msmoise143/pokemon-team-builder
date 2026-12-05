@@ -10,8 +10,9 @@ const BUTTON_OFFSET = '26px';
 
 // The team name field and Save button (team-desktop.png; the error in states.png).
 // The page decides what saving does: onSave(trimmedName).
+// `children`: more buttons after Save name, in the same row (the page's Clear team).
 // The field is "controlled": React state holds its text, and the field shows that state.
-export default function TeamNameForm({ initialName, onSave }) {
+export default function TeamNameForm({ initialName, onSave, children }) {
   const [value, setValue] = useState(initialName);
   // No error is shown while someone is still typing their first attempt. Once they leave
   // the field (blur) or press Save, it's "touched", and errors then update as they type.
@@ -68,9 +69,19 @@ export default function TeamNameForm({ initialName, onSave }) {
         slotProps={{ htmlInput: { spellCheck: false } }}
         sx={{ flex: 1, minWidth: 0 }}
       />
-      <Button type="submit" variant="contained" color="accent" sx={{ mt: { md: BUTTON_OFFSET } }}>
-        Save name
-      </Button>
+      <Box
+        sx={{
+          display: 'flex',
+          flexDirection: { xs: 'column', md: 'row' },
+          gap: { xs: 2, md: 2.5 },
+          mt: { md: BUTTON_OFFSET },
+        }}
+      >
+        <Button type="submit" variant="contained" color="accent">
+          Save name
+        </Button>
+        {children}
+      </Box>
     </Box>
   );
 }

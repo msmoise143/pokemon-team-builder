@@ -1,6 +1,7 @@
 import { Box, Button, Stack, Typography } from '@mui/material';
 import { useEffect, useId, useRef, useState } from 'react';
 import { Link as RouterLink } from 'react-router';
+import ConfirmDialog from '../components/feedback/ConfirmDialog.jsx';
 import EmptyState from '../components/feedback/EmptyState.jsx';
 import FeedbackSnackbar from '../components/feedback/FeedbackSnackbar.jsx';
 import { PixelEmptyTeamIcon } from '../components/icons/PixelIcons.jsx';
@@ -19,7 +20,7 @@ import { formatMemberName } from '../utils/format.js';
 // The team page (team-desktop.png, team-mobile.png): the team panel, then all six slots
 // (members first, then empty ones) in one list, then the summary.
 export default function TeamPage() {
-  const { team, removeMember, renameTeam, setNickname } = useTeam();
+  const { team, removeMember, renameTeam, setNickname, clearTeam } = useTeam();
   const [feedback, showFeedback] = useFeedback();
   const membersHeadingId = useId();
   const count = team.members.length;
@@ -61,6 +62,26 @@ export default function TeamPage() {
     );
   }
 
+  // The Clear team confirmation. Its message is written when it opens, so it doesn't
+  // change to "0 Pokémon" during the closing animation after the team is cleared.
+  const [clearDialog, setClearDialog] = useState({ open: false, message: '' });
+
+  function openClearDialog() {
+    const what = count === 1 ? formatMemberName(team.members[0]) : `all ${count} Pokémon`;
+    setClearDialog({ open: true, message: `This removes ${what} from "${team.name}". It can't be undone.` });
+  }
+
+  function closeClearDialog() {
+    setClearDialog((dialog) => ({ ...dialog, open: false }));
+  }
+
+  function handleClearTeam() {
+    focusAfterRemove.current = true; // the Clear team button disappears: focus goes to "Browse the Pokédex"
+    clearTeam();
+    closeClearDialog();
+    showFeedback('Team cleared');
+  }
+
   function handleRemove(member) {
     focusAfterRemove.current = true;
     removeMember(member.id);
@@ -72,9 +93,15 @@ export default function TeamPage() {
       <title>My team · Pokémon Team Builder</title>
       <Stack spacing={3}>
         <Panel title="My team" titleComponent="h1">
-          {/* The Clear team button (3.10) goes beside Save name. */}
           <Box sx={{ p: 2.5 }}>
-            <TeamNameForm initialName={team.name} onSave={handleRename} />
+            <TeamNameForm initialName={team.name} onSave={handleRename}>
+              {/* Only when there's something to clear. */}
+              {count > 0 && (
+                <Button variant="outlined" onClick={openClearDialog} sx={{ color: 'primary.main' }}>
+                  Clear team
+                </Button>
+              )}
+            </TeamNameForm>
           </Box>
         </Panel>
 
@@ -137,6 +164,15 @@ export default function TeamPage() {
           </>
         )}
       </Stack>
+      <ConfirmDialog
+        open={clearDialog.open}
+        title="Clear your team?"
+        message={clearDialog.message}
+        cancelLabel="Keep team"
+        confirmLabel="Clear team"
+        onConfirm={handleClearTeam}
+        onClose={closeClearDialog}
+      />
       <NicknameDialog
         open={nicknameDialog.open}
         member={nicknameDialog.member}
