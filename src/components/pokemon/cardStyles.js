@@ -1,8 +1,34 @@
 import { checkerboard, colors } from '../../theme/theme.js';
 
-// Measurements shared by PokemonCard and PokemonCardSkeleton, so the skeleton is exactly
-// the size of the card it stands in for (no jump when the data arrives).
+// Measurements shared by PokemonCard, TeamMemberCard and PokemonCardSkeleton, so the
+// skeleton is exactly the size of the card it stands in for (no jump when the data arrives).
 // Values in { xs, sm } form are smaller on phones, as in pokedex-mobile.png.
+
+// The card grid (a <ul>) of the Pokédex and the team page: 2 columns, then 3 from 900 px.
+// minmax(0, 1fr), not plain 1fr: a long name that won't wrap can then never
+// force its column wider than the others (it gets "…" instead).
+export const cardGridSx = {
+  display: 'grid',
+  gridTemplateColumns: { xs: 'repeat(2, minmax(0, 1fr))', md: 'repeat(3, minmax(0, 1fr))' },
+  gap: { xs: 1.5, sm: 3 },
+  listStyle: 'none',
+  p: 0,
+  m: 0,
+};
+
+// The card's link (CardActionArea): it fills the card above the buttons. The title bar and
+// name inside it need className="card-title" and "card-name" for the design's hover effect.
+export const cardLinkSx = {
+  flex: 1,
+  display: 'flex',
+  flexDirection: 'column',
+  alignItems: 'stretch',
+  justifyContent: 'flex-start',
+  '& .MuiCardActionArea-focusHighlight': { display: 'none' }, // no Material grey tint
+  // The design's hover: a brighter title bar and an underlined name.
+  '&:hover .card-title': { filter: 'brightness(1.08)' },
+  '&:hover .card-name': { textDecoration: 'underline', textDecorationThickness: '2px' },
+};
 
 export const titleBarSx = {
   display: 'flex',
@@ -21,7 +47,7 @@ export const spriteSize = { xs: 144, sm: 192 };
 
 export const spriteAreaSx = {
   ...checkerboard,
-  position: 'relative', // the "On team" badge (Day 3) is placed in its corner
+  position: 'relative', // the "On team" badge is placed in its corner
   display: 'flex',
   alignItems: 'center',
   justifyContent: 'center',

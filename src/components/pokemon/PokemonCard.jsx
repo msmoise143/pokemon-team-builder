@@ -6,17 +6,8 @@ import TeamToggleButton from '../team/TeamToggleButton.jsx';
 import { colors, scanlines } from '../../theme/theme.js';
 import { typeColor, typeTextColor } from '../../theme/typeColors.js';
 import { formatDexNumber } from '../../utils/format.js';
-import { STATS } from '../../utils/stats.js';
-import {
-  cardActionsSx,
-  cardBodySx,
-  spriteAreaSx,
-  spriteSize,
-  titleBarSx,
-  totalRowSx,
-} from './cardStyles.js';
-import StatBar from './StatBar.jsx';
-import TypeChip from './TypeChip.jsx';
+import { CardSprite, CardStats } from './CardParts.jsx';
+import { cardActionsSx, cardLinkSx, titleBarSx } from './cardStyles.js';
 
 // One Pokémon in the grid (see pokedex-desktop.png). The data comes in through props;
 // whether it's in the team comes from useTeam().
@@ -43,17 +34,7 @@ export default function PokemonCard({ pokemon, onTeamChange }) {
         state={{ fromPokedex: true }}
         // Name the link "Charizard #0006" (+ "On team") only, instead of every chip and stat inside it.
         aria-labelledby={inTeam ? `${nameId} ${numberId} ${badgeId}` : `${nameId} ${numberId}`}
-        sx={{
-          flex: 1,
-          display: 'flex',
-          flexDirection: 'column',
-          alignItems: 'stretch',
-          justifyContent: 'flex-start',
-          '& .MuiCardActionArea-focusHighlight': { display: 'none' }, // no Material grey tint
-          // The design's hover: a brighter title bar and an underlined name.
-          '&:hover .card-title': { filter: 'brightness(1.08)' },
-          '&:hover .card-name': { textDecoration: 'underline', textDecorationThickness: '2px' },
-        }}
+        sx={cardLinkSx}
       >
         <Box
           className="card-title"
@@ -79,7 +60,7 @@ export default function PokemonCard({ pokemon, onTeamChange }) {
           </Typography>
         </Box>
 
-        <Box sx={spriteAreaSx}>
+        <CardSprite sprite={pokemon.sprite}>
           {inTeam && (
             <Chip
               id={badgeId}
@@ -94,60 +75,9 @@ export default function PokemonCard({ pokemon, onTeamChange }) {
               }}
             />
           )}
-          {pokemon.sprite ? (
-            <Box
-              component="img"
-              src={pokemon.sprite}
-              alt="" // the link already says the name, so the image isn't read twice
-              width={192} // reserves the space before the image loads (no layout jump)
-              height={192}
-              loading="lazy"
-              // "pixelated" scales with hard square pixels instead of blurring them.
-              sx={{ width: spriteSize, height: spriteSize, imageRendering: 'pixelated' }}
-            />
-          ) : (
-            <Box
-              role="img"
-              aria-label="No image available"
-              sx={{
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                width: { xs: 96, sm: 128 },
-                height: { xs: 96, sm: 128 },
-                border: '2px dashed #7380B0',
-                color: colors.inkMuted,
-                fontWeight: 700,
-                textAlign: 'center',
-              }}
-            >
-              NO IMAGE
-            </Box>
-          )}
-        </Box>
+        </CardSprite>
 
-        <Box sx={cardBodySx}>
-          <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1.25, mb: 1.5 }}>
-            {pokemon.types.map((type) => (
-              <TypeChip key={type} type={type} size={compact ? 'small' : 'medium'} />
-            ))}
-          </Box>
-          {STATS.map((stat) => (
-            <StatBar
-              key={stat.key}
-              shortLabel={stat.shortLabel}
-              label={stat.label}
-              value={pokemon.stats[stat.key]}
-              size={compact ? 'small' : 'medium'}
-            />
-          ))}
-          <Box sx={totalRowSx}>
-            <Box component="span" sx={{ textTransform: 'uppercase', letterSpacing: '1px' }}>
-              Total
-            </Box>
-            <span>{pokemon.baseStatTotal}</span>
-          </Box>
-        </Box>
+        <CardStats types={pokemon.types} stats={pokemon.stats} compact={compact} />
       </CardActionArea>
 
       <CardActions sx={cardActionsSx}>

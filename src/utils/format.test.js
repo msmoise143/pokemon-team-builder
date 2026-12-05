@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatDexNumber, formatHeight, formatName, formatNumber, formatWeight } from './format.js';
+import { formatDexNumber, formatHeight, formatMemberName, formatName, formatNumber, formatWeight } from './format.js';
 
 describe('formatName', () => {
   it('capitalises each word and turns hyphens into spaces', () => {
@@ -29,5 +29,15 @@ describe('formatHeight and formatWeight', () => {
     expect(formatHeight(2)).toBe('2.0 m');
     expect(formatWeight(90.5)).toBe('90.5 kg');
     expect(formatWeight(100)).toBe('100.0 kg');
+  });
+});
+
+describe('formatMemberName', () => {
+  it('shows the nickname with the species in brackets', () => {
+    expect(formatMemberName({ nickname: 'Blaze', displayName: 'Charizard' })).toBe('Blaze (Charizard)');
+  });
+
+  it('shows just the species without a nickname', () => {
+    expect(formatMemberName({ nickname: '', displayName: 'Charizard' })).toBe('Charizard');
   });
 });

@@ -30,3 +30,33 @@ export function PixelCloseIcon(props) {
     </SvgIcon>
   );
 }
+
+// A pixel + for the empty team slots (team-desktop.png): 26 × 26 with 6 px arms.
+export function PixelPlusIcon(props) {
+  return (
+    <SvgIcon viewBox="0 0 26 26" shapeRendering="crispEdges" {...props}>
+      <path d="M10 0h6v10h10v6H16v10h-6V16H0v-6h10z" />
+    </SvgIcon>
+  );
+}
+
+// Six dashed "slots" (3 × 2), each drawn as four corner brackets: the empty-team icon
+// in states.png. Squares are 22 px with 8 px gaps; each bracket is 7 px long and 3 px thick.
+const SLOT_CORNERS = [0, 30, 60]
+  .flatMap((x) => [0, 30].map((y) => [x, y]))
+  .map(
+    ([x, y]) =>
+      `M${x} ${y}h7v3h-4v4h-3z` + // top left
+      `M${x + 15} ${y}h7v7h-3v-4h-4z` + // top right
+      `M${x} ${y + 15}h3v4h4v3h-7z` + // bottom left
+      `M${x + 19} ${y + 15}h3v7h-7v-3h4z`, // bottom right
+  )
+  .join('');
+
+export function PixelEmptyTeamIcon(props) {
+  return (
+    <SvgIcon viewBox="0 0 82 52" shapeRendering="crispEdges" {...props}>
+      <path d={SLOT_CORNERS} />
+    </SvgIcon>
+  );
+}

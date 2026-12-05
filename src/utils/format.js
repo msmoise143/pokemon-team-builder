@@ -26,3 +26,8 @@ export function formatWeight(kilograms) {
 export function formatDexNumber(id) {
   return `#${String(id).padStart(4, '0')}`;
 }
+
+// A team member's name: "Blaze (Charizard)" with a nickname, or just "Charizard".
+export function formatMemberName({ nickname, displayName }) {
+  return nickname ? `${nickname} (${displayName})` : displayName;
+}
