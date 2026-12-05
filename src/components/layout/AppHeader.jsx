@@ -1,5 +1,7 @@
 import { AppBar, Box, Button, Toolbar, Typography } from '@mui/material';
 import { Link as RouterLink, NavLink, useMatch } from 'react-router';
+import { MAX_TEAM_SIZE } from '../../context/teamReducer.js';
+import { useTeam } from '../../hooks/useTeam.js';
 import { buttonFace, buttonFaces, colors, scanlines } from '../../theme/theme.js';
 
 // Nav buttons: cream, and yellow for the section you're in (the "active" class).
@@ -9,10 +11,30 @@ const navButtonSx = {
   '&.active': buttonFace(buttonFaces.yellow),
 };
 
+// The "2/6" box inside the Team button: ink with cream text on both the cream and the
+// yellow (active) button. A 2 px square is cut from each corner, as in the design.
+// (Only straight edges in the clip path: a diagonal one would be blurred by antialiasing.)
+const c = 'calc(100% - 2px)';
+const countSx = {
+  px: 1.25,
+  height: 24,
+  lineHeight: '24px',
+  fontSize: '1rem',
+  fontWeight: 700,
+  bgcolor: colors.ink,
+  color: colors.cream,
+  textShadow: 'none',
+  clipPath: `polygon(2px 0, ${c} 0, ${c} 2px, 100% 2px, 100% ${c}, ${c} ${c}, ${c} 100%, 2px 100%, 2px ${c}, 0 ${c}, 0 2px, 2px 2px)`,
+};
+
 export default function AppHeader() {
   // The detail page belongs to the Pokédex section, so its button stays highlighted there too.
   // aria-current="page" is still only set by NavLink on the exact page you're on.
   const onDetailPage = useMatch('/pokemon/:name') !== null;
+  // The header reads the same team as every page, so the count updates the moment
+  // a member is added or removed anywhere (testing.md E16).
+  const { team } = useTeam();
+  const count = team.members.length;
 
   return (
     <AppBar
@@ -68,8 +90,18 @@ export default function AppHeader() {
           >
             Pokédex
           </Button>
-          <Button variant="outlined" component={NavLink} to="/team" sx={navButtonSx}>
+          <Button
+            variant="outlined"
+            component={NavLink}
+            to="/team"
+            // Screen readers hear "Team, 2 of 6 members" instead of "Team 2 slash 6".
+            aria-label={`Team, ${count} of ${MAX_TEAM_SIZE} members`}
+            sx={navButtonSx}
+          >
             Team
+            <Box component="span" sx={countSx}>
+              {count}/{MAX_TEAM_SIZE}
+            </Box>
           </Button>
         </Box>
       </Toolbar>
