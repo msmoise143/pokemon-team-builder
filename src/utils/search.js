@@ -2,9 +2,10 @@
 // (see search.test.js).
 
 // The longest search the box accepts, and the characters it allows (plan.md §5):
-// letters (accented ones too), numbers, spaces and - . ' #
+// letters (accented ones too), numbers, spaces and - . ' # (plus the curly apostrophe ’
+// that phone keyboards type).
 export const MAX_SEARCH_LENGTH = 30;
-const SEARCH_PATTERN = /^[\p{L}\p{N}\s\-.'#]*$/u;
+const SEARCH_PATTERN = /^[\p{L}\p{N}\s\-.'’#]*$/u;
 export const SEARCH_ERROR = "Search can only use letters, numbers, spaces and - . ' #";
 
 export function isValidSearch(text) {
@@ -20,7 +21,7 @@ export function normalizeQuery(text) {
     .normalize('NFD') // split "é" into "e" + an accent mark…
     .replace(/[̀-ͯ]/g, '') // …and drop the accent marks
     .replace(/^#/, '') // "#25" → "25"
-    .replace(/[.']/g, '') // "mr. mime" → "mr mime"
+    .replace(/[.'’]/g, '') // "mr. mime" → "mr mime", "farfetch’d" → "farfetchd"
     .replace(/\s+/g, '-'); // "mr mime" → "mr-mime"
 }
 

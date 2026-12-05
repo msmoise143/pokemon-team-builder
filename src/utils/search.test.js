@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { isValidSearch, matchesQuery, normalizeQuery, paginate } from './search.js';
 
 describe('isValidSearch', () => {
-  it.each(['pikachu', '  MR. MIME ', "Farfetch'd", '#025', 'ho-oh', 'Flabébé', ''])('accepts %j', (text) => {
+  it.each(['pikachu', '  MR. MIME ', "Farfetch'd", 'Farfetch’d', '#025', 'ho-oh', 'Flabébé', ''])('accepts %j', (text) => {
     expect(isValidSearch(text)).toBe(true);
   });
 
@@ -21,8 +21,9 @@ describe('normalizeQuery', () => {
     expect(normalizeQuery('  Mr. Mime ')).toBe('mr-mime');
   });
 
-  it('removes dots and apostrophes', () => {
+  it('removes dots and apostrophes (straight and curly)', () => {
     expect(normalizeQuery("Farfetch'd")).toBe('farfetchd');
+    expect(normalizeQuery('Farfetch’d')).toBe('farfetchd');
     expect(normalizeQuery('Mime Jr.')).toBe('mime-jr');
   });
 
