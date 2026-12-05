@@ -11,6 +11,7 @@ import EmptySlotCard from '../components/team/EmptySlotCard.jsx';
 import NicknameDialog from '../components/team/NicknameDialog.jsx';
 import TeamMemberCard from '../components/team/TeamMemberCard.jsx';
 import TeamNameForm from '../components/team/TeamNameForm.jsx';
+import TeamSummary from '../components/team/TeamSummary.jsx';
 import { MAX_TEAM_SIZE } from '../context/teamReducer.js';
 import { useFeedback } from '../hooks/useFeedback.js';
 import { useTeam } from '../hooks/useTeam.js';
@@ -155,12 +156,7 @@ export default function TeamPage() {
               </Box>
             </Box>
 
-            {/* Filled in by steps 3.11–3.13. */}
-            <Panel title="Team summary">
-              <Typography sx={{ p: 2.5, color: 'text.secondary' }}>
-                Types, weaknesses and stat totals for your team will appear here.
-              </Typography>
-            </Panel>
+            <TeamSummary members={team.members} />
           </>
         )}
       </Stack>
