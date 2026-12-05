@@ -20,6 +20,9 @@ Command: `npm run test:run`
 | `src/context/teamReducer.test.js` | add, duplicate, 7th member, remove, nickname, rename, clear, immutability | | |
 | `src/utils/validation.test.js` | team name, nickname, `isValidTeam` | | |
 | `src/utils/teamSummary.test.js` | type counts, shared types, totals, 4× weakness, immunity, coverage, empty team | | |
+| `src/utils/format.test.js` | names, numbers, height, weight, dex numbers, member names | | |
+| `src/utils/storage.test.js` | `readJSON`/`writeJSON`: missing, broken JSON, rejected, blocked and full storage | | |
+| `src/data/typeChart.test.js` | 18 types, only 2/½/0, official totals, spot checks | | |
 | **Total** | | | |
 
 ---

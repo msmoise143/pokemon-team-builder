@@ -85,7 +85,7 @@ src/
 ├── components/   Reusable UI (feedback/, layout/, pokemon/, team/)
 ├── context/      Team context, provider and reducer
 ├── data/         Bundled type chart JSON
-├── hooks/        useFetch, usePokemon, useDebounce, useLocalStorageReducer, useTeam
+├── hooks/        useFetch, usePokemon, useDebounce, useFeedback, useLocalStorageReducer, useTeam
 ├── pages/        Route-level screens (Pokédex, detail, team, 404)
 ├── theme/        MUI theme and type colours
 └── utils/        Pure helpers (search, validation, storage, team summary) + tests
@@ -106,7 +106,7 @@ Routes: `/` (Pokédex) · `/pokemon/:name` (detail) · `/team` (team) · `*` (no
 
 ## Testing
 
-- **Automated:** `npm run test:run` runs Vitest unit tests for the team reducer, search helpers, validation and team summary maths.
+- **Automated:** `npm run test:run` runs Vitest unit tests for the team reducer, search helpers, formatting, validation, safe storage, the bundled type chart and the team summary maths.
 - **Manual:** user journeys and edge cases are recorded in [`docs/testing.md`](docs/testing.md).
 
 ## Known limitations
@@ -118,7 +118,7 @@ Routes: `/` (Pokédex) · `/pokemon/:name` (detail) · `/team` (team) · `*` (no
 - Some names are formatted automatically from API names (for example `mr-mime` becomes "Mr Mime"), so punctuation can differ from the official spelling.
 - The type chart reflects current-generation matchups. Older-generation differences aren't modelled.
 - One team per browser. Teams aren't synced between devices or browsers.
-- No battle simulation, moves, ability effects, held items or EVs/IVs (out of scope).
+- No battle simulation, moves, ability effects, held items or EVs/IVs (out of scope). "Hits super-effectively" is worked out from the members' own types, not from their moves.
 
 ## Planning documents
 

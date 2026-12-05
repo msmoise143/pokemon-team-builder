@@ -423,7 +423,7 @@ Versions at planning time: React 19.3 · Vite 8.4 · React Router 8.5 · MUI 9.6
 
 ### 3.1 Team reducer (30 min)
 
-- [ ] `src/context/teamReducer.js`:
+- [x] `src/context/teamReducer.js`:
   - `MAX_TEAM_SIZE = 6`, `TEAM_STORAGE_KEY = 'pokemon-team-builder:team'`, `initialTeam = { name: 'My Team', members: [] }`
   - Action constants: `ADD_MEMBER`, `REMOVE_MEMBER`, `SET_NICKNAME`, `RENAME_TEAM`, `CLEAR_TEAM`
   - `toTeamMember(pokemonDetail)`: the snapshot from `plan.md` §5, with `nickname: ''`
@@ -442,138 +442,138 @@ Versions at planning time: React 19.3 · Vite 8.4 · React Router 8.5 · MUI 9.6
 
 ### 3.2 Reducer tests (25 min)
 
-- [ ] `src/context/teamReducer.test.js`: add, duplicate, 7th member, remove, nickname (trimmed), rename, clear, unknown action.
-- [ ] **Immutability:** run the reducer on an `Object.freeze`'d state and members array, and check that the result `!==` the input.
+- [x] `src/context/teamReducer.test.js`: add, duplicate, 7th member, remove, nickname (trimmed), rename, clear, unknown action.
+- [x] **Immutability:** run the reducer on an `Object.freeze`'d state and members array, and check that the result `!==` the input.
 
 **Commit:** `Test team reducer rules and immutability`
 
 ### 3.3 Validation and storage helpers (35 min)
 
-- [ ] `src/utils/validation.js`:
+- [x] `src/utils/validation.js`:
   - `validateTeamName(value)` and `validateNickname(value)` return an error message, or `''` when valid (rules in `plan.md` §5)
   - `isValidTeam(value)` checks the shape
-- [ ] `src/utils/storage.js`:
+- [x] `src/utils/storage.js`:
   - `readJSON(key, fallback, validate)`: wrapped in `try/catch`; returns `fallback` if the value is missing, the JSON is broken or `validate` fails
   - `writeJSON(key, value)`: also wrapped in `try/catch` (storage can be full or blocked)
-- [ ] `src/utils/validation.test.js`.
+- [x] `src/utils/validation.test.js`.
 
 **Commit:** `Add validation and safe storage helpers with tests`
 
 ### 3.4 Persisted reducer hook and team context (40 min)
 
-- [ ] `src/hooks/useLocalStorageReducer.js`:
+- [x] `src/hooks/useLocalStorageReducer.js`:
   - `useReducer(reducer, initialState, () => readJSON(key, initialState, validate))` (lazy initialisation)
   - `useEffect(() => writeJSON(key, state), [key, state])`
-- [ ] `src/context/TeamContext.js`: `export const TeamContext = createContext(null);`
-- [ ] `src/context/TeamProvider.jsx`:
+- [x] `src/context/TeamContext.js`: `export const TeamContext = createContext(null);`
+- [x] `src/context/TeamProvider.jsx`:
   - Use the hook above
   - Build the value with `useMemo`: `team`, `isFull`, `isInTeam(id)`, `addMember(pokemon)`, `removeMember(id)`, `setNickname(id, nickname)`, `renameTeam(name)`, `clearTeam()`
-- [ ] `src/hooks/useTeam.js`: `useContext`, and throw an error if it's used outside the provider.
-- [ ] In `main.jsx`, wrap `<App />` in `<TeamProvider>`, inside `BrowserRouter`.
-- [ ] Check: add a member with a temporary button, reload, and look in DevTools → Application → Local Storage.
+- [x] `src/hooks/useTeam.js`: `useContext`, and throw an error if it's used outside the provider.
+- [x] In `main.jsx`, wrap `<App />` in `<TeamProvider>`, inside `BrowserRouter`.
+- [x] Check: add a member with a temporary button, reload, and look in DevTools → Application → Local Storage.
 
 **Commit:** `Add team context persisted to localStorage`
 
 ### 3.5 Team toggle button and feedback (40 min)
 
-- [ ] `src/components/feedback/FeedbackSnackbar.jsx`: `Snackbar` + `Alert`, with `autoHideDuration={3000}`.
-- [ ] `src/components/team/TeamToggleButton.jsx`, with three states:
+- [x] `src/components/feedback/FeedbackSnackbar.jsx`: `Snackbar` + `Alert`, with `autoHideDuration={3000}`.
+- [x] `src/components/team/TeamToggleButton.jsx`, with three states:
   - **In team:** "Remove", cream button, with `aria-label="Remove Charizard from team"`
   - **Team full:** disabled, "Team full"
-  - **Otherwise:** "Add to team", red button, with `aria-label="Add Charizard to team"`
+  - **Otherwise:** "Add to team", red button, with `aria-label="Add to team: Charizard"` (the visible words first; see `plan.md` §11)
   - It calls `onChange("Charizard added to your team (3/6)")`.
-- [ ] Put it in `PokemonCard`'s `CardActions` (full width; pass `onTeamChange` down through the grid) and on the detail page.
-- [ ] Show the yellow **On team** badge on the sprite of cards that are in the team.
-- [ ] Each page keeps one snackbar state (styled like "Snackbar · added to team" in `states.png`). On the Pokédex, show an info `Alert` when the team is full: "Your team is full (6/6). Remove a member to add another."
+- [x] Put it in `PokemonCard`'s `CardActions` (full width; pass `onTeamChange` down through the grid) and on the detail page.
+- [x] Show the yellow **On team** badge on the sprite of cards that are in the team.
+- [x] Each page keeps one snackbar state (styled like "Snackbar · added to team" in `states.png`). On the Pokédex (and on the detail page of a Pokémon that isn't in the team), show an info `Alert` when the team is full: "Your team is full (6/6). Remove a member to add another."
 
 **Commit:** `Add team buttons to cards and detail page`
 
 ### 3.6 Team count in the header (10 min)
 
-- [ ] Make the Team nav label read "Team 2/6", with `aria-label="Team, 2 of 6 members"`.
+- [x] Make the Team nav label read "Team 2/6", with `aria-label="Team, 2 of 6 members"`.
 
 **Commit:** `Show team size in the navigation`
 
 ### 3.7 Team page layout (45 min)
 
-- [ ] `TeamPage` (follow `team-desktop.png` and `team-mobile.png`):
+- [x] `TeamPage` (follow `team-desktop.png` and `team-mobile.png`):
   - A top panel with the `h1` "My team" and space for the team name form (3.8) and the **Clear team** button (3.10)
   - **Members (n/6)** `h2`
   - A grid of `TeamMemberCard`s, with 2 columns on `xs`/`sm` and 3 from `md` (the same as the Pokédex):
     - The same layout as `PokemonCard` (reuse its parts): the title bar reads "Blaze (Charizard)" when there's a nickname, or just "Charizard"; then the sprite, type chips, stats and a link to the detail page
     - **Nickname** and **Remove** text buttons, with `aria-label`s "Edit nickname for Charizard" and "Remove Charizard from team"
   - `EmptySlotCard`s for the remaining slots: a dashed outline, a plus icon, "Slot 3 · empty" and a **Browse** link to the Pokédex
-- [ ] When there are 0 members, show an `EmptyState` ("Your team is empty" + **Browse the Pokédex**) and hide the summary.
-- [ ] Put a summary placeholder panel **below** the members, at full width.
+- [x] When there are 0 members, show an `EmptyState` ("Your team is empty" + **Browse the Pokédex**) and hide the summary.
+- [x] Put a summary placeholder panel **below** the members, at full width.
 
 **Commit:** `Build team page with member slots`
 
 ### 3.8 Team name form (35 min)
 
-- [ ] `TeamNameForm({ initialName, onSave })`:
+- [x] `TeamNameForm({ initialName, onSave })`:
   - A controlled `value`, plus a `touched` state
   - Validate on blur and on submit, and show the error with `error` + `helperText`
   - On an invalid submit, focus the field (`inputRef`)
   - On a valid submit, call `onSave(trimmed)` and show the snackbar "Team name saved"
-- [ ] Use `key={team.name}` on the form so it resets when the stored name changes.
+- [x] Reset the form when the stored name changes, by adjusting state while rendering (not `key={team.name}`, which rebuilds the form and drops keyboard focus; see `plan.md` §11).
 
 **Commit:** `Add team name form with validation`
 
 ### 3.9 Nickname dialog (35 min)
 
-- [ ] `NicknameDialog({ open, member, onSave, onClose })`:
-  - `Dialog` with `slotProps={{ paper: { component: 'form', onSubmit } }}`
+- [x] `NicknameDialog({ open, member, onSave, onClose })`:
+  - `Dialog` with a `<form>` inside it (an inner component, so the field starts fresh each time the dialog opens)
   - `TextField` with `autoFocus`, `label="Nickname"`, and `helperText="Up to 12 characters. Leave empty to use Charizard."`
   - Validation, plus Cancel and Save buttons
   - On save, dispatch `SET_NICKNAME` and show the snackbar
-- [ ] Member cards show the nickname, with the species name underneath.
+- [x] Member cards show the nickname with the species name: "Blaze (Charizard)".
 
 **Commit:** `Add nickname editing for team members`
 
 ### 3.10 Clear the team with confirmation (20 min)
 
-- [ ] `ConfirmDialog` (generic).
-- [ ] The **Clear team** button opens it, styled like "Dialog · clear team" in `states.png`: a red title strip "Clear your team?" and the text "This removes all 6 Pokémon from "Kanto Classics". It can't be undone." **Keep team** keeps the team; **Clear team** (red) empties it.
+- [x] `ConfirmDialog` (generic).
+- [x] The **Clear team** button opens it, styled like "Dialog · clear team" in `states.png`: a red title strip "Clear your team?" and the text "This removes all 6 Pokémon from "Kanto Classics". It can't be undone." **Keep team** keeps the team; **Clear team** (red) empties it.
 
 **Commit:** `Add confirmation before clearing the team`
 
 ### 3.11 Bundled type chart (30 min)
 
-- [ ] Create `src/data/typeChart.json` (format in `plan.md` §5) for the 18 types.
+- [x] Create `src/data/typeChart.json` (format in `plan.md` §5) for the 18 types.
   - Source: `https://pokeapi.co/api/v2/type/{name}` → `damage_relations.double_damage_to` (2), `half_damage_to` (0.5), `no_damage_to` (0)
-- [ ] Spot-check: Electric → Ground = 0, Fire → Grass = 2, Water → Fire = 2, Normal → Ghost = 0, Dragon → Fairy = 0, Fighting → Ghost = 0.
+- [x] Spot-check: Electric → Ground = 0, Fire → Grass = 2, Water → Fire = 2, Normal → Ghost = 0, Dragon → Fairy = 0, Fighting → Ghost = 0.
 
 **Commit:** `Add bundled type effectiveness chart`
 
 ### 3.12 Summary calculations and tests (45 min)
 
-- [ ] `src/utils/teamSummary.js` (pure functions):
+- [x] `src/utils/teamSummary.js` (pure functions):
   - `getTypeCounts(members)`, `getSharedTypes(members)` (count ≥ 2)
   - `getStatTotals(members)` + `baseStatTotal`
   - `getDefensiveMultiplier(attackType, defenderTypes)`: the **product** of the chart values (missing = 1)
   - `getWeaknesses(members)`: for each attacking type, count members with a multiplier > 1 (weak) and < 1 (resist, including 0). Keep the types with `weakCount >= 2` and `weakCount > resistCount`, sorted by `weakCount` (highest first), then by name.
   - `getCoverage(members)`: every defending type that any member's own type hits for 2×, sorted
   - `buildTeamSummary(members)`: combines all of the above
-- [ ] `src/utils/teamSummary.test.js`: Charizard + Gyarados should give **exactly** the example in `plan.md` §5. Also test Rock → Charizard = 4, Normal → Gengar = 0, and an empty team.
+- [x] `src/utils/teamSummary.test.js`: Charizard + Gyarados should give **exactly** the example in `plan.md` §5. Also test Rock → Charizard = 4, Normal → Gengar = 0, and an empty team.
 
 **Commit:** `Add team summary calculations with tests`
 
 ### 3.13 `TeamSummary` component (40 min)
 
-- [ ] A full-width "Team summary" panel below the members, with sections in two columns on `md` and up and one column on `xs` (see `team-desktop.png`). Each section has an `h3`:
+- [x] A full-width "Team summary" panel below the members, with sections in two columns on `md` and up and one column on `xs` (see `team-desktop.png`). Each section has an `h3`:
   - **Types in team:** chips with counts ("Flying ×2")
   - **Shared types:** chip + "on 2 members"
   - **Weak to (2 or more members):** chip + "2 weak · 0 resist", or "No shared weaknesses"
   - **Hits super-effectively:** coverage chips
-  - **Stat totals:** an MUI `Table` with a `<caption>`, showing the six stats, the total (highlighted in yellow) and the average per member. If it's too wide on `xs`, let it scroll sideways inside its box.
-- [ ] Make sure it updates immediately when you add, remove or nickname a member.
+  - **Stat totals:** an MUI `Table` with a `<caption>`, showing the six stats, the total (highlighted in yellow) and the average per member. Below `md` it becomes a stacked "Stat | Team total" table (`team-mobile.png`), so nothing scrolls sideways.
+- [x] Make sure it updates immediately when you add, remove or nickname a member.
 
 **Commit:** `Show team summary on the team page`
 
 ### 3.14 End of Day 3 (10 min)
 
-- [ ] Run J1 from `testing.md` once, quickly.
-- [ ] `npm run lint`, `npm run test:run` and `npm run build` all pass. Tick the boxes.
+- [x] Run J1 from `testing.md` once, quickly.
+- [x] `npm run lint`, `npm run test:run` and `npm run build` all pass. Tick the boxes.
 
 **Commit:** `Update roadmap after day 3` → `git push`
 
