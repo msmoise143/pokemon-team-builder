@@ -4,6 +4,7 @@ import { BrowserRouter } from 'react-router';
 import { ThemeProvider } from '@mui/material/styles';
 import CssBaseline from '@mui/material/CssBaseline';
 import theme from './theme/theme.js';
+import TeamProvider from './context/TeamProvider.jsx';
 import App from './App.jsx';
 
 createRoot(document.getElementById('root')).render(
@@ -11,7 +12,10 @@ createRoot(document.getElementById('root')).render(
     <ThemeProvider theme={theme}>
       <CssBaseline />
       <BrowserRouter>
-        <App />
+        {/* The team is available on every page (header, cards, detail page, team page). */}
+        <TeamProvider>
+          <App />
+        </TeamProvider>
       </BrowserRouter>
     </ThemeProvider>
   </StrictMode>,
