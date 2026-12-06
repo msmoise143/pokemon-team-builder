@@ -13,7 +13,12 @@ createRoot(document.getElementById('root')).render(
         the browser), so the page never flashes in the wrong colours. */}
     <ThemeProvider theme={theme} noSsr disableTransitionOnChange>
       <CssBaseline />
-      <BrowserRouter>
+      {/* useTransitions={false}: apply each URL change straight away. By default React Router 8
+          applies it as a low-priority "transition" that typing can interrupt: the Pokédex could
+          then render the new ?q= next to newer text in the box, and the URL → box sync wiped
+          the last letter typed. Straight away, the "Loading page…" fallback also shows while a
+          page's file downloads, and each URL update starts from the current URL. */}
+      <BrowserRouter useTransitions={false}>
         {/* The team is available on every page (header, cards, detail page, team page). */}
         <TeamProvider>
           <App />
