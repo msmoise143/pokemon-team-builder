@@ -6,7 +6,8 @@ import Panel from '../layout/Panel.jsx';
 // "Official artwork" on the checkered background (detail-desktop.png, without the pedestal),
 // with the design's Normal / Shiny buttons underneath (S2).
 // If a Pokémon has no artwork, or it fails to load, its sprite is shown instead (at 2×, with
-// square pixels); if that's missing or fails too, a "No image" placeholder.
+// square pixels); if that's missing or fails too, a "No image" placeholder. The sprite has the
+// normal colours, so a shiny picture that fails shows the placeholder instead.
 export default function ArtworkPanel({ pokemon }) {
   const [style, setStyle] = useState('normal'); // 'normal' or 'shiny'
   const [failed, setFailed] = useState([]); // picture addresses that didn't load
@@ -16,8 +17,9 @@ export default function ArtworkPanel({ pokemon }) {
   const showShiny = canToggle && style === 'shiny';
 
   const artwork = showShiny ? shiny : normal;
-  // The first picture that exists and hasn't failed: the artwork, else the sprite.
-  const src = [artwork, pokemon.sprite].find((url) => url && !failed.includes(url));
+  // The first picture that exists and hasn't failed: the artwork, else (for Normal) the sprite.
+  const choices = showShiny ? [shiny] : [normal, pokemon.sprite];
+  const src = choices.find((url) => url && !failed.includes(url));
   const isArtwork = Boolean(src) && src === artwork;
   // The alt text says which picture it is, so it changes with the buttons.
   const alt = isArtwork
