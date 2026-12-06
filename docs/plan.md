@@ -785,6 +785,12 @@ Realistic order of work for the available time. Each day is a chapter in [`docs/
 | 5 Dec | **Stat totals on phones are a stacked table** ("Stat \| Team total", one stat per row, as in `team-mobile.png`) instead of the desktop row scrolling sideways. The panel also shows the **average** base stat total per member, worked out in the component (`baseStatTotal / memberCount`). | Nothing has to scroll on a 360 px screen. The average is in the design and doesn't need storing. | §5 TeamSummary, §7 Responsive layout decisions |
 | 5 Dec | **The curly apostrophe (’) is accepted** in search, team names and nicknames, as well as the straight one. **`isValidTeam` is slightly stricter** than §5: each saved member also needs `displayName`, `nickname` and `sprite` (a string or `null`). | Phone keyboards type ’ by default. The team page reads those fields, so a hand-edited save without them would break it. | §5 Validation rules |
 | 5 Dec | **Extra files:** `hooks/useFeedback.js` (a page's snackbar state), `components/team/TeamFullNotice.jsx` and `EmptySlotCard.jsx`, `components/pokemon/CardParts.jsx` (the sprite area and stats shared by Pokédex and team cards), `components/feedback/ConfirmDialog.jsx`, and the tests `utils/storage.test.js` and `data/typeChart.test.js`. `typeChart.json` was generated once from PokéAPI's `/type/{name}` `damage_relations`; its test checks the official totals (51 × 2, 61 × ½, 8 × 0). | Shared card parts keep both cards identical. The chart test catches a typo in the data, which would otherwise only show up as a wrong summary. | §4 Repository structure, §9 Testing plan |
+| 6 Dec | **Type filter (S1):** the 18 types listed A–Z; `?type=` is read in any case and an unknown value is ignored (like a bad `?page=`); choosing a type adds a history entry (Back returns to the previous type) and resets the page; the empty state offers **Show all types**. New files: `data/types.js` (the type list, shared with the summary) and `api/pokeapi.test.js`. | Matches the design's TYPE select; the URL is user input, so it's checked like everything else. | §4 Routes, §5 Validation rules |
+| 6 Dec | **Night mode (S3) follows the design's night palette** (navy panels, starry background, the design's "night mode" / "day mode" button wording) instead of the plan's `#121418` / `#1C1F26`. The theme became one `createTheme` call with CSS variables and two colour schemes; it follows the device's dark-mode setting until the user chooses. Red text on buttons uses the design's lighter night red. | The design was extended with a night version on Day 4. CSS variables switch every colour at once. The darker red failed contrast (2.27 : 1) on the night buttons. | §7 Theme |
+| 6 Dec | **Accessibility fixes from the axe/Lighthouse pass:** cards became **stretched links** (only the name is the link, covering the card), replacing the 4 Dec "whole card is one link"; the header's Team link is named from its text; after a page change, focus moves to `<main>`. | The card link's name didn't contain its visible text (WCAG 2.5.3), and screen readers couldn't read the stats; focus fell back to `<body>` after navigating. | §8 Accessibility plan |
+| 6 Dec | **Responsive fixes:** below 360 px the header buttons use 24 px text; the skip link wraps; the brand link and the ✕ Clear search button are at least 44 px; the tagline shows inside the panel on phones (as in `pokedex-mobile.png`); `visuallyHidden` uses `'1px'` sizes. | Found at 320 px (400 % zoom) and in the 360 px test run. In MUI's `sx`, `width: 1` means 100 %. | §7 Responsive layout decisions |
+| 6 Dec | **Pictures that fail to load** show the "No image available" placeholder (the artwork falls back to the sprite first); an invalid `?q=` in the URL is ignored like one typed in the box; `public/robots.txt` was added. | Offline or blocked images left empty boxes; consistency between the URL and the search box; SEO 92 → 100. | §6 Loading, empty, success and error states |
+| 6 Dec | **How the app was tested:** the manual run sheet was executed by scripts driving Firefox over WebDriver BiDi (each check printing Pass/Fail), Lighthouse ran in Chrome for Testing, and the few things a headless browser can't show (focus ring, Enter/Space, focus returning after dialogs) were confirmed by hand. | Repeatable checks with recorded evidence, run against the production build. | §9 Testing plan |
 
 ---
 
@@ -796,33 +802,34 @@ Realistic order of work for the available time. Each day is a chapter in [`docs/
 
 Images are stored in `docs/screenshots/` (PNG/WebP, about 1280 px wide for desktop and 390 px for mobile, under ~300 KB each).
 
+Taken on 6 Dec from the production build (Firefox, 1280 px and 390 px wide), with a saved team of four.
+
 | Page | Desktop | Mobile |
 |---|---|---|
-| Pokédex | `screenshots/pokedex-desktop.png` | `screenshots/pokedex-mobile.png` |
-| Search with no results | `screenshots/search-empty-desktop.png` | — |
-| Detail | `screenshots/detail-desktop.png` | `screenshots/detail-mobile.png` |
-| Team + summary | `screenshots/team-desktop.png` | `screenshots/team-mobile.png` |
-| Form validation | `screenshots/team-name-error-desktop.png` | — |
-| 404 | `screenshots/not-found-desktop.png` | `screenshots/not-found-mobile.png` |
-
-*(Swap the paths for `![alt text](screenshots/file.png)` image links once the files exist.)*
+| Pokédex | ![Pokédex on desktop: search, type filter and the card grid](screenshots/pokedex-desktop.png) | ![Pokédex on a phone](screenshots/pokedex-mobile.png) |
+| Search with no results | ![Search for "zzzz" with no results](screenshots/search-empty-desktop.png) | — |
+| Detail | ![Charizard's detail page on desktop](screenshots/detail-desktop.png) | ![Charizard's detail page on a phone](screenshots/detail-mobile.png) |
+| Team + summary | ![Team page with four members and the summary on desktop](screenshots/team-desktop.png) | ![Team page and summary on a phone](screenshots/team-mobile.png) |
+| Form validation | ![Team name "ab" with the error "Use 3–24 characters."](screenshots/team-name-error-desktop.png) | — |
+| 404 | ![The 404 page on desktop](screenshots/not-found-desktop.png) | ![The 404 page on a phone](screenshots/not-found-mobile.png) |
+| Night mode (S3) | ![Night mode: the Pokédex filtered to Fire types](screenshots/night-pokedex-desktop.png) | ![Night mode: the team page on a phone](screenshots/night-team-mobile.png) |
 
 ### Plan vs final result
 
 | ID | Planned | Status (Done / Partly / Not done) | Notes |
 |---|---|---|---|
-| M1 | Browse with URL pagination | | |
-| M2 | Search by name or number | | |
-| M3 | Detail page | | |
-| M4 | Add/remove, six-member limit | | |
-| M5 | Team page: name, nicknames, clear | | |
-| M6 | Team summary | | |
-| M7 | `localStorage` persistence | | |
-| M8 | 404 + Pokémon not found | | |
-| M9 | Loading/empty/success/error states | | |
-| M10 | Responsive, themed, accessible | | |
-| S1 | Type filter | | |
-| S2 | Shiny toggle | | |
-| S3 | Dark mode | | |
+| M1 | Browse with URL pagination | Done | 12 cards per page instead of 24 (§11, 4 Dec); `?page=` is clamped. |
+| M2 | Search by name or number | Done | Also `#025`, accents ignored, and a message for invalid characters. |
+| M3 | Detail page | Done | Plus the Normal / Shiny switch (S2). |
+| M4 | Add/remove, six-member limit | Done | From cards and the detail page; the header shows the team size; a notice explains "Team full". |
+| M5 | Team page: name, nicknames, clear | Done | Validated forms; Clear team asks for confirmation (focus starts on **Keep team**). |
+| M6 | Team summary | Done | Placed below the members (§11, 3 Dec), with the average; a stacked table on phones. |
+| M7 | `localStorage` persistence | Done | Saved data is validated when loaded; broken data gives an empty team. |
+| M8 | 404 + Pokémon not found | Done |  |
+| M9 | Loading/empty/success/error states | Done | Plus placeholders for pictures that fail to load. |
+| M10 | Responsive, themed, accessible | Done | The pixel-art design instead of the original Material look (§11, 3 Dec). Lighthouse accessibility 100 on all four pages; 320 px to desktop. |
+| S1 | Type filter | Done | Combined with search, kept in the URL. |
+| S2 | Shiny toggle | Done | Hidden when a Pokémon has no shiny artwork. |
+| S3 | Dark mode | Done | The design's night palette; follows the device setting until chosen. |
 
-**Summary:** *(3–5 sentences: what matched the plan, what changed and why, what you'd do next.)*
+**Summary:** Every must-have (M1–M10) and all three should-haves (type filter, shiny toggle, night mode) were finished and tested: 132 unit tests, 4 user journeys and 20 edge cases pass on the production build, and Lighthouse scores accessibility 100 on every page. The biggest change was the look: instead of the planned Material theme, I built the pixel-art design from my Claude Design mockups (including its night palette), which also led to smaller changes such as 12 cards per page and the team summary below the members. Testing on Day 4 found real problems, such as card link names, focus after changing pages, a too-wide header at 320 px and pictures that failed to load, which were fixed and are listed in `testing.md`. Next, I would split the JavaScript into one file per page so the first page loads faster on slow phones (mobile performance 78–91), and add a way to suggest Pokémon that cover the team's weaknesses.

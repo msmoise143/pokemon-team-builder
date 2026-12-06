@@ -2,9 +2,9 @@
 
 A responsive React app, with a retro pixel-art look, for browsing the Pokédex and planning a team of up to six Pokémon. A live summary shows the team's types, shared weaknesses, offensive coverage and total stats.
 
-<!-- TODO (step 4.9): add the screenshot once docs/screenshots/ exists:
-![Team page with summary on desktop](docs/screenshots/team-desktop.png)
--->
+![The team page on desktop: four members, two empty slots and the team summary](docs/screenshots/team-desktop.png)
+
+More screenshots (phone, detail page, night mode, errors) are in [`docs/plan.md` §12](docs/plan.md#12-completion-evidence).
 
 ## Purpose
 
