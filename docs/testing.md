@@ -67,12 +67,16 @@ Command: `npm run test:run`
 
 ## 4. Lighthouse (Chrome DevTools → Lighthouse, Incognito, preview build)
 
+**Run on:** 6 Dec, Lighthouse 13.7 (command line) in Chrome for Testing 158 (headless), against the production build (`npm run build` + `vite preview`), Lighthouse's default mobile emulation (slow 4G, 4× slower CPU). Commit `2e281b5`. For `/team`, a two-member team was saved in the browser first.
+
 | Page | Accessibility | Best practices | Performance (info only) | Notes |
 |---|---|---|---|---|
-| `/` | | | | |
-| `/pokemon/charizard` | | | | |
-| `/team` (with members) | | | | |
-| `/nope` | | | | |
+| `/` | 100 | 100 | 84 | SEO 92: no `robots.txt`. Total Blocking Time 670 ms (one 664 kB JS bundle). |
+| `/pokemon/charizard` | 100 | 100 | 78 | SEO 92 (`robots.txt`). The artwork is the largest paint, at 3.5 s; Total Blocking Time 480 ms. |
+| `/team` (with members) | 100 | 100 | 84 | SEO 92 (`robots.txt`). |
+| `/nope` | 100 | 100 | 91 | SEO 91 (`robots.txt`). |
+
+Also checked with axe-core 4.14 (the engine behind Lighthouse's accessibility audits) in Firefox: no violations on 10 page states (including both dialogs, an empty search and an empty team), in day and night mode.
 
 ---
 
