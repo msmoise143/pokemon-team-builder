@@ -74,6 +74,15 @@ describe('isValidTeam', () => {
     expect(isValidTeam(team(...[1, 2, 3, 4, 5, 6, 7].map(member)))).toBe(false);
   });
 
+  // The team summary looks every type up in the type chart, so an unknown type crashed it.
+  it.each([
+    ['a type that does not exist', ['shadow']],
+    ['a built-in object key as a type', ['constructor']],
+    ['a type that is not a string', [7]],
+  ])('rejects a member with %s', (_, types) => {
+    expect(isValidTeam(team({ ...member(6), types }))).toBe(false);
+  });
+
   it('rejects the same Pokémon twice', () => {
     expect(isValidTeam(team(member(6), member(6)))).toBe(false);
   });

@@ -30,7 +30,8 @@ export const typeColors = {
 };
 
 // A type's background colour, with a neutral fallback for a type we don't know.
-export const typeColor = (type) => typeColors[type] ?? UNKNOWN;
+// (Object.hasOwn: a name like "constructor" isn't mistaken for one of the object's own keys.)
+export const typeColor = (type) => (Object.hasOwn(typeColors, type) ? typeColors[type] : UNKNOWN);
 
 // Ink or cream text, whichever contrasts more with the type's colour (the design's rule).
 // Checked for all 18 types: the lowest is psychic at 4.8 : 1, so every type passes WCAG AA (4.5 : 1).

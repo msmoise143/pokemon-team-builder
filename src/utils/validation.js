@@ -1,4 +1,5 @@
 import { MAX_TEAM_SIZE } from '../context/teamReducer.js';
+import { isType } from '../data/types.js';
 import { STATS } from './stats.js';
 
 // Rules and messages from plan.md §5. Each validator returns the error message to show,
@@ -47,7 +48,7 @@ function isValidMember(member) {
     Array.isArray(member.types) &&
     member.types.length >= 1 &&
     member.types.length <= 2 &&
-    member.types.every((type) => typeof type === 'string') &&
+    member.types.every(isType) && // one of the 18 types (the team summary looks them up in the type chart)
     isPlainObject(member.stats) &&
     STATS.every(({ key }) => Number.isFinite(member.stats[key]))
   );
