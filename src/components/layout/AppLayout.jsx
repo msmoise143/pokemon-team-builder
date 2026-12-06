@@ -4,6 +4,7 @@ import { Outlet, useLocation, useNavigationType } from 'react-router';
 import { colors, pixelOutline, visuallyHidden } from '../../theme/theme.js';
 import AppFooter from './AppFooter.jsx';
 import AppHeader from './AppHeader.jsx';
+import PageErrorBoundary from './PageErrorBoundary.jsx';
 
 // The frame shared by every page. <Outlet /> is where the current page renders.
 export default function AppLayout() {
@@ -74,16 +75,19 @@ export default function AppLayout() {
           }}
         >
           {/* Pages are loaded on demand (App.jsx). Until a page's file arrives (usually a
-              moment), screen readers hear "Loading page…"; the header and footer stay. */}
-          <Suspense
-            fallback={
-              <Typography role="status" sx={visuallyHidden}>
-                Loading page…
-              </Typography>
-            }
-          >
-            <Outlet />
-          </Suspense>
+              moment), screen readers hear "Loading page…"; the header and footer stay. If the
+              file can't be loaded, PageErrorBoundary shows an error with Retry instead. */}
+          <PageErrorBoundary pathname={pathname}>
+            <Suspense
+              fallback={
+                <Typography role="status" sx={visuallyHidden}>
+                  Loading page…
+                </Typography>
+              }
+            >
+              <Outlet />
+            </Suspense>
+          </PageErrorBoundary>
         </Container>
       </Box>
 
