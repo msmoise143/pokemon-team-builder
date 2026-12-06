@@ -5,19 +5,22 @@ import Panel from '../layout/Panel.jsx';
 
 // "Official artwork" on the checkered background (detail-desktop.png, without the pedestal),
 // with the design's Normal / Shiny buttons underneath (S2).
-// If a Pokémon has no artwork, its sprite is shown instead (at 2×, with square pixels);
-// if it has neither, a "No image" placeholder.
+// If a Pokémon has no artwork, or it fails to load, its sprite is shown instead (at 2×, with
+// square pixels); if that's missing or fails too, a "No image" placeholder.
 export default function ArtworkPanel({ pokemon }) {
   const [style, setStyle] = useState('normal'); // 'normal' or 'shiny'
+  const [failed, setFailed] = useState([]); // picture addresses that didn't load
   const { normal, shiny } = pokemon.artwork;
   // Only offered when both pictures exist (a few Pokémon have no shiny artwork).
   const canToggle = Boolean(normal && shiny);
   const showShiny = canToggle && style === 'shiny';
 
   const artwork = showShiny ? shiny : normal;
-  const src = artwork ?? pokemon.sprite;
+  // The first picture that exists and hasn't failed: the artwork, else the sprite.
+  const src = [artwork, pokemon.sprite].find((url) => url && !failed.includes(url));
+  const isArtwork = Boolean(src) && src === artwork;
   // The alt text says which picture it is, so it changes with the buttons.
-  const alt = artwork
+  const alt = isArtwork
     ? `${showShiny ? 'Shiny official artwork' : 'Official artwork'} of ${pokemon.displayName}`
     : `Sprite of ${pokemon.displayName}`;
 
@@ -38,14 +41,15 @@ export default function ArtworkPanel({ pokemon }) {
             component="img"
             src={src}
             alt={alt}
-            width={artwork ? 475 : 192} // reserves the space while the image loads
-            height={artwork ? 475 : 192}
+            onError={() => setFailed((list) => [...list, src])} // try the next picture
+            width={isArtwork ? 475 : 192} // reserves the space while the image loads
+            height={isArtwork ? 475 : 192}
             sx={{
               display: 'block',
               width: '100%',
-              maxWidth: artwork ? 280 : 192,
+              maxWidth: isArtwork ? 280 : 192,
               height: 'auto',
-              ...(!artwork && { imageRendering: 'pixelated' }),
+              ...(!isArtwork && { imageRendering: 'pixelated' }),
             }}
           />
         ) : (

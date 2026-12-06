@@ -95,9 +95,9 @@ export default function PokedexPage() {
   }
 
   // ---- Type filter (S1) ----------------------------------------------------
-  // ?type= picks one of the 18 types. Anything else (e.g. ?type=banana) is ignored,
-  // the same way a bad ?page= is corrected.
-  const rawType = searchParams.get('type') ?? '';
+  // ?type= picks one of the 18 types, in any case (?type=Fire works too). Anything else
+  // (e.g. ?type=banana) is ignored, the same way a bad ?page= is corrected.
+  const rawType = (searchParams.get('type') ?? '').toLowerCase();
   const type = isType(rawType) ? rawType : '';
   const typeLabel = type ? `${formatName(type)}-type ` : ''; // "Fire-type "
   // The names of that type's Pokémon, as a Set: one /type/{name} request, cached.
@@ -119,7 +119,9 @@ export default function PokedexPage() {
   const listStatus = status !== 'success' ? status : type && typeList.status !== 'success' ? typeList.status : 'success';
 
   // Filter the 1,025 names by ?q= and ?type= (only recalculated when one of them changes).
-  const query = normalizeQuery(urlQuery);
+  // An invalid ?q= typed into the address bar (e.g. ?q=pika$) is ignored, the same as when
+  // it's typed into the box: the box shows the error, and the list isn't filtered by it.
+  const query = isValidSearch(urlQuery) ? normalizeQuery(urlQuery) : '';
   const typeNames = typeList.names;
   const results = useMemo(
     () => entries.filter((entry) => matchesQuery(entry, query) && (typeNames === null || typeNames.has(entry.name))),

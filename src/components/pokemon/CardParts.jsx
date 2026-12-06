@@ -1,4 +1,5 @@
 import { Box } from '@mui/material';
+import { useState } from 'react';
 import { colors } from '../../theme/theme.js';
 import { STATS } from '../../utils/stats.js';
 import { cardBodySx, spriteAreaSx, spriteSize, totalRowSx } from './cardStyles.js';
@@ -7,16 +8,23 @@ import TypeChip from './TypeChip.jsx';
 
 // The parts that the Pokédex card (PokemonCard) and the team card (TeamMemberCard) share.
 
-// The sprite on the checkered background, or a "NO IMAGE" box when there is none.
+// The sprite on the checkered background, or a "NO IMAGE" box when there is none, or when it
+// fails to load (offline, blocked, a broken URL: testing.md E15).
 // `children` go on top, in the corner (the "On team" badge).
 export function CardSprite({ sprite, children }) {
+  // Remember WHICH address failed, not just "it failed": if the card is given another
+  // sprite, that one gets its own chance to load.
+  const [failedSrc, setFailedSrc] = useState(null);
+  const showSprite = sprite && sprite !== failedSrc;
+
   return (
     <Box sx={spriteAreaSx}>
       {children}
-      {sprite ? (
+      {showSprite ? (
         <Box
           component="img"
           src={sprite}
+          onError={() => setFailedSrc(sprite)}
           alt="" // the card's link already says the name, so the image isn't read twice
           width={192} // reserves the space before the image loads (no layout jump)
           height={192}
