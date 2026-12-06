@@ -19,7 +19,7 @@ Planning a team usually means opening six wiki tabs and working out type matchup
 - **Team builder:** add or remove Pokémon from cards or detail pages, with a six-member limit and no duplicates. The header shows the team size ("TEAM 2/6").
 - **Team page:** team name and member nicknames (validated forms), empty slots that link to the Pokédex, and clearing the team with confirmation.
 - **Team summary:** types and shared types, weaknesses, super-effective coverage, and stat totals with the average.
-- **Saved automatically:** the team is stored in `localStorage` and survives reloads.
+- **Saved automatically:** the team is stored in `localStorage`, survives reloads, and stays the same in every open tab.
 - **Night mode:** a day and a night palette from the design (with a starry background). It follows the device's dark-mode setting until you press the moon/sun button, and remembers your choice.
 - **Clear states** for loading (skeletons), empty results, success (snackbars), errors (with Retry) and pictures that fail to load (a placeholder).
 - **Accessible and responsive:** usable with the keyboard alone, labelled controls, Lighthouse accessibility score 100, from 320 px phones to desktops and at 200–400 % zoom.
@@ -31,7 +31,7 @@ Planning a team usually means opening six wiki tabs and working out type matchup
 | UI | React 19, Material UI 9 (custom pixel-art theme), Pixel Operator font (bundled) |
 | Routing | React Router 8 (declarative mode) |
 | Build | Vite 8, with the React Compiler (automatic memoisation); each page is its own file, loaded when first needed |
-| Tests | Vitest (132 unit tests) |
+| Tests | Vitest (140 unit tests) |
 | Language | JavaScript (ES modules) |
 
 ## Getting started
@@ -71,7 +71,7 @@ No environment variables are needed, because PokéAPI requires no API key. That'
   - `GET /pokemon?limit=100000`: the name index, loaded once and filtered to default forms
   - `GET /pokemon/{name}`: details, loaded only for the cards on screen and for the detail page
   - `GET /type/{type}`: the Pokémon of one type, for the type filter (loaded when a type is chosen)
-  - Responses are cached in memory for the session, so pages you've already visited don't trigger new requests.
+  - The parts of each response the app uses are cached in memory for the session, so pages you've already visited don't trigger new requests.
 - **Bundled JSON:** `src/data/typeChart.json` holds the 18 × 18 type-effectiveness chart (read-only reference data, generated once from PokéAPI's `/type` data).
 - **`localStorage`:** the key `pokemon-team-builder:team` stores the team name, members and nicknames. Invalid or corrupted data is ignored, and the app starts with an empty team.
 
@@ -107,8 +107,8 @@ Routes: `/` (Pokédex) · `/pokemon/:name` (detail) · `/team` (team) · `*` (no
 
 ## Testing
 
-- **Automated:** `npm run test:run` runs 132 Vitest unit tests in 8 files: the team reducer (including immutability), search and pagination, formatting, validation, safe storage, the PokéAPI transforms, the bundled type chart and the team summary maths.
-- **Manual:** 4 user journeys and 20 edge cases, run on the production build on 6 Dec, all passing. Results, Lighthouse scores and the bugs found and fixed are in [`docs/testing.md`](docs/testing.md).
+- **Automated:** `npm run test:run` runs 140 Vitest unit tests in 9 files: the team reducer (including immutability), search and pagination, formatting, validation, safe storage, the fetch cache, the PokéAPI transforms, the bundled type chart and the team summary maths.
+- **Manual:** 4 user journeys and 26 edge cases, run on the production build on 6 Dec, all passing. Results, Lighthouse scores and the bugs found and fixed are in [`docs/testing.md`](docs/testing.md).
 
 ## Known limitations
 

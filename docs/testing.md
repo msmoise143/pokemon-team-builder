@@ -3,7 +3,7 @@
 > The testing strategy is in [`plan.md` §9](plan.md#9-testing-plan). This file is the **run sheet**: run it on Day 4 (step 4.7) and record the results here.
 > Run the manual tests against the **production build** (`npm run build && npm run preview`), and also check the dev console for warnings.
 
-**Tested on:** Sun 6 Dec 2026 · **Commit:** `d230d35` (production build, `vite preview`), plus the fix in section 6
+**Tested on:** Sun 6 Dec 2026 · **Commit:** `d230d35` (production build, `vite preview`), plus the fixes in section 6; everything re-run after the code review fixes
 **Browsers:** Firefox 161 (headless, driven by a script over WebDriver BiDi: every check below printed Pass or Fail from what the page actually showed) · Chrome for Testing 158 (Lighthouse) · **Mobile check:** 320, 360 and 390 px wide (the app in a frame of that width), plus 512 and 640 px for 200 % zoom
 
 A headless browser has no real window focus, so three things can't be seen there: the focus ring, Enter/Space clicking a button, and focus returning after a dialog closes. They were checked by hand with a real keyboard (see J3).
@@ -18,15 +18,16 @@ Command: `npm run test:run`
 
 | File | What it covers | Tests | Result |
 |---|---|---|---|
-| `src/utils/search.test.js` | `normalizeQuery`, `matchesQuery`, `paginate`, clamping | 32 | Pass |
+| `src/utils/search.test.js` | `normalizeQuery`, `matchesQuery`, `paginate`, clamping, `searchError` messages | 33 | Pass |
 | `src/context/teamReducer.test.js` | add, duplicate, 7th member, remove, nickname, rename, clear, immutability | 17 | Pass |
-| `src/utils/validation.test.js` | team name, nickname, `isValidTeam` | 38 | Pass |
+| `src/utils/validation.test.js` | team name, nickname, `isValidTeam` (including unknown types) | 41 | Pass |
 | `src/utils/teamSummary.test.js` | type counts, shared types, totals, 4× weakness, immunity, coverage, empty team | 17 | Pass |
 | `src/utils/format.test.js` | names, numbers, height, weight, dex numbers, member names | 6 | Pass |
 | `src/utils/storage.test.js` | `readJSON`/`writeJSON`: missing, broken JSON, rejected, blocked and full storage | 7 | Pass |
 | `src/data/typeChart.test.js` | 18 types, only 2/½/0, official totals, spot checks | 12 | Pass |
 | `src/api/pokeapi.test.js` | `parseIdFromUrl`, `toTypeMemberNames` (default forms only) | 3 | Pass |
-| **Total** | 8 files | **132** | **Pass** |
+| `src/api/fetchJson.test.js` | one request per URL, only the transformed data cached, failures and error statuses not cached | 4 | Pass |
+| **Total** | 9 files | **140** | **Pass** |
 
 ---
 
@@ -65,6 +66,12 @@ Command: `npm run test:run`
 | E18 | Type filter (S1) | Choose **Fire**, then search `char`, then go to page 2. | Only Fire types are shown, combined with the search. The page resets when the filter changes. The URL holds `?type=fire`. | Pass | Fire → page 2 → search `char`: `?type=fire&q=char` (page reset), 5 results, all Fire. A new type also resets the page. |
 | E19 | Shiny toggle (S2) | Toggle **Shiny** on Charizard. | The artwork and its alt text change. | Pass | Shiny artwork shown, alt "Shiny official artwork of Charizard". |
 | E20 | Dark mode (S3) | Toggle dark mode, then reload. | Readable text and chips, and the mode is remembered after reload. | Pass | Night mode kept after reload (`class="dark"`); contrast checked on every text element in both modes (step 4.3). |
+| E21 | Two tabs | Open the app in two tabs. Add a Pokémon in one, then change the team in the other. | Both tabs show the same team, and nothing is lost. | Pass | Simulated in one tab (a storage write plus the `storage` event the browser sends to the other tabs): the team and header update at once; removing a member afterwards keeps the other tab's Pikachu; clearing storage empties the team; other keys are ignored. |
+| E22 | A page's file can't load | Block the Team page's JavaScript file (DevTools → Network → Block request URL), then open Team. | An error with Retry in the page area; the header still works. | Pass | "Something went wrong" + Retry (a reload); **Pokédex** in the header then works. Normally the other pages' files are already downloaded 2 s after the app starts, so pages also open offline. |
+| E23 | Unknown type in the saved team | Edit the saved team so a member has `"types": ["shadow"]`, then reload `/team`. | The empty team, no crash. | Pass | Before the fix, the team summary threw and the page crashed. |
+| E24 | Shiny artwork fails to load | Block the shiny picture, then press **Shiny**. | The "No image" placeholder with Shiny still selected; **Normal** shows the artwork again. | Pass | Before the fix, the normal-coloured sprite appeared as if it were shiny. |
+| E25 | Skip link on a detail page | From Fire, page 2, open a Pokémon, use the skip link, then **Back to Pokédex**. | Focus moves to the page content; Back returns to Fire, page 2. | Pass | The URL no longer gets `#main-content`, which lost the page's navigation state. |
+| E26 | `?q=` over 30 characters | Open `/?q=` with 32 letters. | "Search can be at most 30 characters." and the full list. | Pass | It used to show the invalid-characters message. |
 
 ---
 
@@ -81,6 +88,8 @@ Command: `npm run test:run`
 
 **After code splitting** (step 4.10, averages of two runs): Performance on `/` 86 → 88 and on `/pokemon/charizard` 80 → 82, with 50–90 ms less blocking; the detail page's largest paint (the artwork image, 3.5 s) is unchanged.
 
+**After the code review fixes** (averages of two runs): `/` Performance 86 with 446 ms blocking, `/pokemon/charizard` 81 with 424 ms; within run-to-run variation of the numbers above. Accessibility and Best Practices still 100.
+
 **SEO** was 91–92 on every page because there was no `robots.txt` (the server answered with `index.html`). After adding `public/robots.txt` (step 4.6): **SEO 100** on all four pages, Accessibility still 100.
 
 Also checked with axe-core 4.14 (the engine behind Lighthouse's accessibility audits) in Firefox: no violations on 10 page states (including both dialogs, an empty search and an empty team), in day and night mode.
@@ -89,15 +98,15 @@ Also checked with axe-core 4.14 (the engine behind Lighthouse's accessibility au
 
 ## 5. Final repository check
 
-Checked on 6 Dec at commit `62c06ab`, with Node 26.13 and npm 12.2.
+Checked on 6 Dec at commit `bebcbc7` (after the code review fixes; first done at `62c06ab`), with Node 26.13 and npm 12.2.
 
 | Check | Result |
 |---|---|
-| `npm run lint` passes | **Pass** (in the project and in the fresh clone) |
-| `npm run test:run` passes | **Pass**: 132/132 tests in 8 files |
-| `npm run build` passes | **Pass**, with no size warning since code splitting (largest file 443 kB, 151 kB compressed) |
-| Fresh clone → `npm install` → `npm run dev` works | **Pass**: cloned from GitHub into an empty folder; `npm install` (274 packages), lint, tests and build all passed there; with `npm run dev`, all four routes worked when clicked through (Pokédex → card → Add → Team → unknown address → Go to Pokédex) and when opened directly, with 0 console warnings |
-| No `node_modules`, `dist`, `.env` or unrelated files on GitHub | **Pass**: 111 tracked files, none of those (they're in `.gitignore`) |
+| `npm run lint` passes | **Pass** (in the project, in the fresh clone, and at each of the 8 fix commits) |
+| `npm run test:run` passes | **Pass**: 140/140 tests in 9 files |
+| `npm run build` passes | **Pass**, with no size warning since code splitting (largest file 459 kB, 156 kB compressed) |
+| Fresh clone → `npm install` → `npm run dev` works | **Pass**: cloned from GitHub into an empty folder; `npm install` (274 packages), lint, tests and build all passed there; with `npm run dev`, all four routes worked when clicked through (Pokédex → card → Add → Team → unknown address → Go to Pokédex) and when opened directly, with 0 console warnings. (The first attempt failed its opening check because the test script looked at the page while it was still reloading; two re-runs passed every step.) |
+| No `node_modules`, `dist`, `.env` or unrelated files on GitHub | **Pass**: 113 tracked files, none of those (they're in `.gitignore`) |
 | README matches the submitted app | **Pass**: features, scripts, data source, structure, accessibility scores and limitations checked against the app; the screenshot shows on GitHub |
 
 ---
@@ -115,3 +124,12 @@ Checked on 6 Dec at commit `62c06ab`, with Node 26.13 and npm 12.2.
 | 6 Dec | The brand link was 36 px tall; `visuallyHidden` used `width: 1` (100 % in `sx`). | 52 px brand; `'1px'` sizes (`2e281b5`) |
 | 6 Dec | An image that failed to load left an empty picture; a hand-typed `?q=pika$` filtered the list; `?type=FIRE` was ignored; no `robots.txt`. | Placeholder / sprite fallback, invalid `?q=` ignored, type in any case, `robots.txt` (`d230d35`) |
 | 6 Dec | The ✕ Clear search button was 34 × 34 px on phones (found in J4). | 44 × 44 (`e198814`) |
+| 6 Dec | **Found by a code review of `src/` after the test run:** | |
+| 6 Dec | A page's file failing to download (e.g. offline) left the whole app blank, since code splitting (4.10) and with no error boundary. | An error boundary around the pages, and the other pages' files downloaded in the background (`f8f8abc`) |
+| 6 Dec | React Router 8 applies URL changes as interruptible "transitions": a letter typed just after a pause could vanish from the search box, and "Loading page…" never played when navigating. | `useTransitions={false}` (`3073480`) |
+| 6 Dec | Two open tabs overwrote each other's team (each saved its own old copy). | Tabs follow the `storage` event (`1c560ba`) |
+| 6 Dec | A saved member with an unknown type (e.g. `"shadow"`) passed validation and crashed the Team page. | Only the 18 types accepted (`bd6986e`) |
+| 6 Dec | The full PokéAPI answers (300–700 KB each) were cached for the session, so memory grew while browsing. | Only the transformed data is cached (`25aeea2`) |
+| 6 Dec | The skip link added `#main-content` to the URL, so **Back to Pokédex** lost the search and page. | Focus moves without changing the URL (`30b39e5`) |
+| 6 Dec | A shiny picture that failed to load fell back to the normal-coloured sprite, with Shiny still selected. | The placeholder instead (`a71e5ed`) |
+| 6 Dec | A `?q=` over 30 characters showed the "invalid characters" message. | Its own message (`bebcbc7`) |
