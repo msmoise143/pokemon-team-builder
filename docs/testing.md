@@ -89,14 +89,16 @@ Also checked with axe-core 4.14 (the engine behind Lighthouse's accessibility au
 
 ## 5. Final repository check
 
+Checked on 6 Dec at commit `62c06ab`, with Node 26.13 and npm 12.2.
+
 | Check | Result |
 |---|---|
-| `npm run lint` passes | |
-| `npm run test:run` passes | |
-| `npm run build` passes | |
-| Fresh clone → `npm install` → `npm run dev` works | |
-| No `node_modules`, `dist`, `.env` or unrelated files on GitHub | |
-| README matches the submitted app | |
+| `npm run lint` passes | **Pass** (in the project and in the fresh clone) |
+| `npm run test:run` passes | **Pass**: 132/132 tests in 8 files |
+| `npm run build` passes | **Pass**, with no size warning since code splitting (largest file 443 kB, 151 kB compressed) |
+| Fresh clone → `npm install` → `npm run dev` works | **Pass**: cloned from GitHub into an empty folder; `npm install` (274 packages), lint, tests and build all passed there; with `npm run dev`, all four routes worked when clicked through (Pokédex → card → Add → Team → unknown address → Go to Pokédex) and when opened directly, with 0 console warnings |
+| No `node_modules`, `dist`, `.env` or unrelated files on GitHub | **Pass**: 111 tracked files, none of those (they're in `.gitignore`) |
+| README matches the submitted app | **Pass**: features, scripts, data source, structure, accessibility scores and limitations checked against the app; the screenshot shows on GitHub |
 
 ---
 
