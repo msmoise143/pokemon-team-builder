@@ -587,24 +587,24 @@ Versions at planning time: React 19.3 · Vite 8.4 · React Router 8.5 · MUI 9.6
 
 ### 4.1 Type filter (S1, 60 min)
 
-- [ ] `TypeFilter`: `TextField select label="Type"` with "All types" plus the 18 types (use `Object.keys(typeChart)`, sorted).
-- [ ] The value is stored as `?type=`. Changing it resets `page` to 1, and it works together with search.
-- [ ] `useFetch(type ? typeUrl(type) : null)` → build a `Set` of names (id < 10000) → filter the entries. Handle the loading and error states.
+- [x] `TypeFilter`: `TextField select label="Type"` with "All types" plus the 18 types A–Z (from `src/data/types.js`, which reads `Object.keys(typeChart)`).
+- [x] The value is stored as `?type=` (any case; an unknown value is ignored). Changing it resets `page` to 1, and it works together with search.
+- [x] `usePokemonNamesOfType(type)` (`useFetch` + `toTypeMemberNames`) → a `Set` of names (id < 10000) → filter the entries. Loading and error states (with Retry) handled.
 
 **Commit:** `Add type filter to the Pokédex`
 
 ### 4.2 Shiny toggle (S2, 20 min)
 
-- [ ] On the detail page, add `ToggleButtonGroup exclusive aria-label="Artwork style"` with **Normal** and **Shiny**. The `alt` text changes with it. Hide the toggle if there is no shiny artwork.
+- [x] On the detail page, add `ToggleButtonGroup exclusive aria-label="Artwork style"` with **Normal** and **Shiny**. The `alt` text changes with it. Hide the toggle if there is no shiny artwork.
 
 **Commit:** `Add shiny artwork toggle to detail page`
 
 ### 4.3 Dark mode (S3, 40 min)
 
-- [ ] In the theme, define `colorSchemes: { light: { palette: … }, dark: { palette: … } }`. The design includes the night-mode button in the header but **no dark palette**, so make one in the same style: for example ink and navy panels with cream text, keeping the red, yellow and type colours (dark background `#121418`, paper `#1C1F26` from the plan are a starting point).
-- [ ] In the header, add an `IconButton` that uses MUI's `useColorScheme()` (`mode`, `setMode`), with `aria-label="Switch to dark mode"` or "…light mode".
+- [x] In the theme, define `colorSchemes: { light: { palette: … }, dark: { palette: … } }`. The night palette was taken from the night version added to the Claude Design mockups (navy panels, starry background), with CSS variables (`cssVariables`) so every colour switches at once.
+- [x] In the header, add a button that uses MUI's `useColorScheme()` (`mode`, `systemMode`, `setMode`), with `aria-label="Switch to night mode"` or "…day mode" (the design's wording); a 52 px outlined button with the pixel moon/sun icon.
   - MUI remembers the choice in `localStorage` by itself. Check the "Dark mode" page of the MUI docs for v9 details.
-- [ ] Check the contrast in dark mode (text, chips and links).
+- [x] Check the contrast in dark mode (text, chips and links): every text element measured; red button text uses the lighter night red (4.09 : 1).
 
 **Commit:** `Add dark mode toggle`
 
@@ -612,47 +612,47 @@ Versions at planning time: React 19.3 · Vite 8.4 · React Router 8.5 · MUI 9.6
 
 Work through the checklist in `plan.md` §8:
 
-- [ ] Complete J1 with the **keyboard only**: Tab, Shift+Tab, Enter, Space, Esc, arrows in the select.
-- [ ] Headings: one `h1` per page and no skipped levels. Check with Lighthouse or the "HeadingsMap" extension.
-- [ ] Every icon button has an `aria-label`, every image has the right `alt`, and every page has its own `<title>`.
-- [ ] Run Lighthouse → Accessibility on `/`, `/pokemon/charizard`, `/team` and `/nope`, aiming for ≥ 95. Fix what it reports and record the scores in `testing.md`.
+- [x] Complete J1 with the **keyboard only**: Tab, Shift+Tab, Enter, Space, Esc, arrows in the select.
+- [x] Headings: one `h1` per page and no skipped levels. Check with Lighthouse or the "HeadingsMap" extension.
+- [x] Every icon button has an `aria-label`, every image has the right `alt`, and every page has its own `<title>`.
+- [x] Run Lighthouse → Accessibility on `/`, `/pokemon/charizard`, `/team` and `/nope`, aiming for ≥ 95. Fix what it reports and record the scores in `testing.md`. (100 on all four.)
 
 **Commit:** `Improve accessibility of labels and focus handling` (rename it to match what you actually fixed)
 
 ### 4.5 Responsive pass (25 min)
 
-- [ ] Check 360, 390, 768, 1024 and 1280 px, plus **200 % zoom**. Look for horizontal scrolling, a stat table that's too wide, cramped header links and touch targets under 44 px.
+- [x] Check 360, 390, 768, 1024 and 1280 px, plus **200 % zoom** (and 320 px for 400 %). Look for horizontal scrolling, a stat table that's too wide, cramped header links and touch targets under 44 px.
 
 **Commit:** `Polish responsive layout`
 
 ### 4.6 Edge cases (30 min)
 
-- [ ] Invalid `?page=` and `?type=` values.
-- [ ] Corrupted `localStorage`: in DevTools, edit the value to `{oops` and reload.
-- [ ] A missing sprite shows the placeholder.
-- [ ] Offline mode (DevTools → Network → Offline) shows errors, and Retry works once you're back online.
-- [ ] **No console errors or warnings.**
+- [x] Invalid `?page=` and `?type=` values.
+- [x] Corrupted `localStorage`: in DevTools, edit the value to `{oops` and reload.
+- [x] A missing sprite shows the placeholder (and missing artwork falls back to the sprite first).
+- [x] Offline mode (DevTools → Network → Offline) shows errors, and Retry works once you're back online.
+- [x] **No console errors or warnings.**
 
 **Commit:** `Handle invalid URL values and missing sprites` (adjust the message to the fixes you made)
 
 ### 4.7 Manual test run (40 min)
 
-- [ ] Run everything in `docs/testing.md` against the **production build**: `npm run build && npm run preview`.
-- [ ] Fill in the results. Fix any failures with separate `Fix …` commits, then re-test.
+- [x] Run everything in `docs/testing.md` against the **production build**: `npm run build && npm run preview`.
+- [x] Fill in the results. Fix any failures with separate `Fix …` commits, then re-test.
 
 **Commit:** `Record manual test results`
 
 ### 4.8 README (40 min)
 
-- [ ] Fill in every `<!-- TODO -->` in `README.md`: features, scripts, data source, structure, known limitations, screenshots.
+- [x] Fill in every `<!-- TODO -->` in `README.md`: features, scripts, data source, structure, known limitations, screenshots.
 
 **Commit:** `Write README with setup, features and limitations`
 
 ### 4.9 Screenshots and completion evidence (40 min)
 
-- [ ] Take the screenshots listed in `plan.md` §12. Use DevTools device mode → ⋮ → "Capture screenshot".
-- [ ] Compress them (for example at squoosh.app) and save them in `docs/screenshots/`.
-- [ ] In `plan.md`:
+- [x] Take the screenshots listed in `plan.md` §12 (taken from the production build with a scripted Firefox at 1280 and 390 px, plus two night-mode shots).
+- [x] Compress them and save them in `docs/screenshots/` (all already 5–100 KB, so only the metadata was stripped).
+- [x] In `plan.md`:
   - Add any final rows to **§11 Changes during development**
   - Fill in **§12**: turn the paths into image links, complete the plan-vs-final table, and write the 3–5 sentence summary
 
@@ -660,18 +660,18 @@ Work through the checklist in `plan.md` §8:
 
 ### 4.10 Final repository check (25 min)
 
-- [ ] Remove unused files, imports and stray `console.log`s.
-- [ ] `npm run lint`, `npm run test:run` and `npm run build` all pass.
-- [ ] **Fresh clone test:**
+- [x] Remove unused files, imports and stray `console.log`s.
+- [x] `npm run lint`, `npm run test:run` and `npm run build` all pass.
+- [x] **Fresh clone test:**
   ```bash
   cd /tmp   # or any other folder
   git clone https://github.com/<your-username>/pokemon-team-builder.git check
   cd check && npm install && npm run dev
   ```
   Click through all four routes.
-- [ ] On GitHub, check that there is no `node_modules`, `dist`, `.env` or unrelated files; that the README renders with its screenshots; and that `main` has everything.
+- [x] On GitHub, check that there is no `node_modules`, `dist`, `.env` or unrelated files; that the README renders with its screenshots; and that `main` has everything.
 
-**Commit:** `Final cleanup before submission` (only if something changed)
+**Commit:** `Final cleanup before submission` (only if something changed). Not needed: the cleanup (an unused package) went into `Split pages into separate files and remove unused icons package`, after measuring code splitting with Lighthouse.
 
 ### 4.11 Explain-it prep (20 min)
 
@@ -679,7 +679,7 @@ Practise explaining each item below out loud in 1–2 minutes, with the file ope
 
 ### 4.12 Close the day
 
-- [ ] Tick the remaining boxes.
+- [x] Tick the remaining boxes.
 
 **Commit:** `Update roadmap after day 4` → `git push`
 
@@ -730,6 +730,6 @@ Be ready to explain these, pointing at your own code:
 |---|---|---|---|
 | Thu 3 Dec | 1 · Foundations | 1.1–1.12 | ☑ |
 | Fri 4 Dec | 2 · Pokédex & details | 2.1–2.11 | ☑ |
-| Sat 5 Dec | 3 · Team | 3.1–3.14 | ☐ |
-| Sun 6 Dec | 4 · Extras, quality & docs | 4.1–4.12 | ☐ |
+| Sat 5 Dec | 3 · Team | 3.1–3.14 | ☑ |
+| Sun 6 Dec | 4 · Extras, quality & docs | 4.1–4.12 | ☑ |
 | Mon 7 Dec | Submit | — | ☐ |
