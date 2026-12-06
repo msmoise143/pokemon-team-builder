@@ -1,14 +1,25 @@
-import { Box } from '@mui/material';
+import { Box, ToggleButton, ToggleButtonGroup } from '@mui/material';
+import { useState } from 'react';
 import { checkerboard, colors } from '../../theme/theme.js';
 import Panel from '../layout/Panel.jsx';
 
-// "Official artwork" on the checkered background (detail-desktop.png, without the pedestal).
+// "Official artwork" on the checkered background (detail-desktop.png, without the pedestal),
+// with the design's Normal / Shiny buttons underneath (S2).
 // If a Pokémon has no artwork, its sprite is shown instead (at 2×, with square pixels);
 // if it has neither, a "No image" placeholder.
 export default function ArtworkPanel({ pokemon }) {
-  const artwork = pokemon.artwork.normal;
+  const [style, setStyle] = useState('normal'); // 'normal' or 'shiny'
+  const { normal, shiny } = pokemon.artwork;
+  // Only offered when both pictures exist (a few Pokémon have no shiny artwork).
+  const canToggle = Boolean(normal && shiny);
+  const showShiny = canToggle && style === 'shiny';
+
+  const artwork = showShiny ? shiny : normal;
   const src = artwork ?? pokemon.sprite;
-  const alt = `${artwork ? 'Official artwork' : 'Sprite'} of ${pokemon.displayName}`;
+  // The alt text says which picture it is, so it changes with the buttons.
+  const alt = artwork
+    ? `${showShiny ? 'Shiny official artwork' : 'Official artwork'} of ${pokemon.displayName}`
+    : `Sprite of ${pokemon.displayName}`;
 
   return (
     <Panel title="Official artwork">
@@ -56,7 +67,25 @@ export default function ArtworkPanel({ pokemon }) {
           </Box>
         )}
       </Box>
-      {/* Day 4 (S2): the Normal / Shiny toggle goes here, as in the design. */}
+
+      {canToggle && (
+        <Box sx={{ borderTop: `3px solid ${colors.ink}`, px: 2.25, py: 2 }}>
+          {/* A named group of two toggle buttons: each has aria-pressed, so screen readers
+              hear "Artwork style, group · Normal, toggle button, pressed". */}
+          <ToggleButtonGroup
+            exclusive
+            value={style}
+            // Clicking the chosen button again gives null: ignore it, one style is always shown.
+            onChange={(event, newStyle) => newStyle && setStyle(newStyle)}
+            aria-label="Artwork style"
+            fullWidth
+            sx={{ gap: 1.75 }}
+          >
+            <ToggleButton value="normal">Normal</ToggleButton>
+            <ToggleButton value="shiny">Shiny</ToggleButton>
+          </ToggleButtonGroup>
+        </Box>
+      )}
     </Panel>
   );
 }

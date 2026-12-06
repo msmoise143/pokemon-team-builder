@@ -125,7 +125,8 @@ export default function PokemonDetailPage() {
         {/* Two columns from 900 px (artwork 5/12, details 7/12), stacked on phones. */}
         <Grid container spacing={3} sx={{ alignItems: 'flex-start' }}>
           <Grid size={{ xs: 12, md: 5 }}>
-            <ArtworkPanel pokemon={pokemon} />
+            {/* key: a different Pokémon starts again with its normal artwork. */}
+            <ArtworkPanel key={pokemon.id} pokemon={pokemon} />
           </Grid>
           <Grid size={{ xs: 12, md: 7 }}>
             <Stack spacing={3}>

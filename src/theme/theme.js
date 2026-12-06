@@ -350,6 +350,29 @@ theme = createTheme(theme, {
       },
     },
 
+    // Toggle buttons (the detail page's Normal / Shiny): cream pixel buttons, and the
+    // chosen one turns yellow, like the current page in the pagination.
+    MuiToggleButton: {
+      defaultProps: { disableRipple: true },
+      styleOverrides: {
+        root: {
+          minHeight: 52,
+          padding: '0 20px',
+          borderRadius: 0,
+          color: colors.ink,
+          transition: 'none',
+          ...pixelButton(buttonFaces.cream),
+          '&.Mui-selected, &.Mui-selected:hover': buttonFace(buttonFaces.yellow),
+        },
+      },
+    },
+    MuiToggleButtonGroup: {
+      styleOverrides: {
+        // MUI joins grouped buttons into one bar (shared borders, no gaps); ours stay separate.
+        grouped: { '&&': { margin: 0, border: 0, borderRadius: 0 } },
+      },
+    },
+
     // Every surface (cards, dialogs, menus, alerts, snackbars) is a cream panel with the pixel outline.
     MuiPaper: {
       styleOverrides: {
