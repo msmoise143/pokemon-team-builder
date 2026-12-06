@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { isValidSearch, matchesQuery, normalizeQuery, paginate } from './search.js';
+import { SEARCH_ERROR, isValidSearch, matchesQuery, normalizeQuery, paginate, searchError } from './search.js';
 
 describe('isValidSearch', () => {
   it.each(['pikachu', '  MR. MIME ', "Farfetch'd", 'Farfetch’d', '#025', 'ho-oh', 'Flabébé', ''])('accepts %j', (text) => {
@@ -13,6 +13,14 @@ describe('isValidSearch', () => {
   it('rejects more than 30 characters', () => {
     expect(isValidSearch('a'.repeat(30))).toBe(true);
     expect(isValidSearch('a'.repeat(31))).toBe(false);
+  });
+});
+
+describe('searchError', () => {
+  it('names the rule that failed', () => {
+    expect(searchError('pikachu')).toBe('');
+    expect(searchError('pika$')).toBe(SEARCH_ERROR);
+    expect(searchError('a'.repeat(31))).toBe('Search can be at most 30 characters.');
   });
 });
 

@@ -1,6 +1,6 @@
 import { IconButton, InputAdornment, TextField } from '@mui/material';
 import { useRef } from 'react';
-import { MAX_SEARCH_LENGTH, SEARCH_ERROR, isValidSearch } from '../../utils/search.js';
+import { MAX_SEARCH_LENGTH, searchError } from '../../utils/search.js';
 import { PixelCloseIcon, PixelSearchIcon } from '../icons/PixelIcons.jsx';
 
 // The Pokédex search box. Controlled: the parent owns `value` and gets every change
@@ -10,7 +10,7 @@ import { PixelCloseIcon, PixelSearchIcon } from '../icons/PixelIcons.jsx';
 export default function SearchBar({ value, onChange, onClear, inputRef }) {
   const ownRef = useRef(null);
   const ref = inputRef ?? ownRef;
-  const valid = isValidSearch(value);
+  const error = searchError(value); // '' when the text is fine
 
   function clear() {
     if (onClear) onClear();
@@ -28,9 +28,9 @@ export default function SearchBar({ value, onChange, onClear, inputRef }) {
       value={value}
       onChange={(event) => onChange(event.target.value)}
       inputRef={ref}
-      error={!valid}
+      error={Boolean(error)}
       // MUI links this text to the field (aria-describedby) and marks the field aria-invalid.
-      helperText={valid ? undefined : SEARCH_ERROR}
+      helperText={error || undefined}
       autoComplete="off"
       fullWidth
       slotProps={{

@@ -7,9 +7,18 @@
 export const MAX_SEARCH_LENGTH = 30;
 const SEARCH_PATTERN = /^[\p{L}\p{N}\s\-.'’#]*$/u;
 export const SEARCH_ERROR = "Search can only use letters, numbers, spaces and - . ' #";
+export const SEARCH_LENGTH_ERROR = `Search can be at most ${MAX_SEARCH_LENGTH} characters.`;
+
+// The message to show under the search box, or '' when the text is fine. (The box stops
+// typing at 30 characters, but a longer ?q= can arrive in the URL.)
+export function searchError(text) {
+  if (!SEARCH_PATTERN.test(text)) return SEARCH_ERROR;
+  if (text.length > MAX_SEARCH_LENGTH) return SEARCH_LENGTH_ERROR;
+  return '';
+}
 
 export function isValidSearch(text) {
-  return text.length <= MAX_SEARCH_LENGTH && SEARCH_PATTERN.test(text);
+  return searchError(text) === '';
 }
 
 // Turns what the user typed into PokéAPI's name format, so it can be compared with names:
