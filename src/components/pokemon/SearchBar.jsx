@@ -42,7 +42,8 @@ export default function SearchBar({ value, onChange, onClear, inputRef }) {
           ),
           endAdornment: value && (
             <InputAdornment position="end">
-              <IconButton aria-label="Clear search" onClick={clear} edge="end" disableRipple sx={{ borderRadius: 0 }}>
+              {/* 44 × 44: a comfortable target for a finger (it fits inside the 48 px field). */}
+              <IconButton aria-label="Clear search" onClick={clear} edge="end" disableRipple sx={{ borderRadius: 0, width: 44, height: 44 }}>
                 <PixelCloseIcon sx={{ fontSize: 18, color: 'text.primary' }} />
               </IconButton>
             </InputAdornment>
