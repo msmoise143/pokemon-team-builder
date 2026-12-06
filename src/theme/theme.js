@@ -114,12 +114,14 @@ export const scanlines = (opacity = 0.07) =>
   `repeating-linear-gradient(180deg, rgba(255,255,255,${opacity}) 0 2px, transparent 2px 4px)`;
 
 // Hides text visually but keeps it for screen readers (e.g. a heading while a page loads).
+// Sizes are strings on purpose: in MUI's sx, width: 1 would mean 100% and margin: -1 one
+// spacing unit (-8 px).
 export const visuallyHidden = {
   position: 'absolute',
-  width: 1,
-  height: 1,
+  width: '1px',
+  height: '1px',
   padding: 0,
-  margin: -1,
+  margin: '-1px',
   overflow: 'hidden',
   clip: 'rect(0 0 0 0)',
   whiteSpace: 'nowrap',

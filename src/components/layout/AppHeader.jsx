@@ -5,11 +5,15 @@ import { useTeam } from '../../hooks/useTeam.js';
 import ColorModeButton from './ColorModeButton.jsx';
 import { buttonFace, buttonFaces, colors, scanlines, visuallyHidden } from '../../theme/theme.js';
 
+// Below 360 px (small phones, or 400 % zoom) the three header buttons only fit with 24 px text.
+const tiny = '@media (max-width: 359.95px)';
+
 // Nav buttons: cream, and yellow for the section you're in (the "active" class).
 const navButtonSx = {
   px: { xs: 1.25, sm: 2 },
   textTransform: 'uppercase', // as in the design; the text itself stays "Pokédex" for screen readers
   '&.active': buttonFace(buttonFaces.yellow),
+  [tiny]: { px: 1, fontSize: '1.5rem', lineHeight: 1.1667 },
 };
 
 // The "2/6" box inside the Team button: ink with cream text on both the cream and the
@@ -66,7 +70,9 @@ export default function AppHeader() {
             // button (372 px) + padding ≈ 780 px, so the brand shows from 800 px.
             // (The tablet design at 820 px has it; phones and small tablets don't.)
             display: 'none',
-            '@media (min-width: 800px)': { display: 'block' },
+            '@media (min-width: 800px)': { display: 'flex' },
+            alignItems: 'center',
+            minHeight: 52, // as tall as the buttons beside it: a comfortable target to tap
             color: 'inherit',
             textDecoration: 'none',
             whiteSpace: 'nowrap',
@@ -86,12 +92,13 @@ export default function AppHeader() {
             justifyContent: 'space-between',
             gap: { xs: 1.25, sm: 1.5 },
             '@media (min-width: 800px)': { flex: 'none' },
+            [tiny]: { gap: 1 },
           }}
         >
           <Box
             component="nav"
             aria-label="Main"
-            sx={{ display: 'flex', gap: { xs: 1.25, sm: 1.5 } }}
+            sx={{ display: 'flex', gap: { xs: 1.25, sm: 1.5 }, [tiny]: { gap: 1 } }}
           >
             <Button
               variant="outlined"

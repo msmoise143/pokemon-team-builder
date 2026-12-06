@@ -181,13 +181,18 @@ export default function PokedexPage() {
           title="Pokédex"
           titleComponent="h1"
           aside={
-            // The tagline is hidden on phones, as in pokedex-mobile.png.
+            // In the strip from 600 px; phones show it in the panel instead (below).
             <Typography sx={{ display: { xs: 'none', sm: 'block' }, textAlign: 'right' }}>
               Find Pokémon and add them to your team.
             </Typography>
           }
         >
           <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2, p: 2.5 }}>
+            {/* Phones: the tagline goes here, at the top of the panel (pokedex-mobile.png).
+                Only one of the two is ever displayed, so screen readers hear it once. */}
+            <Typography sx={{ display: { xs: 'block', sm: 'none' }, color: 'text.secondary' }}>
+              Find Pokémon and add them to your team.
+            </Typography>
             {/* Search and type side by side from 600 px, stacked on phones (as in the design). */}
             <Box
               sx={{

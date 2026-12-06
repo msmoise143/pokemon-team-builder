@@ -41,6 +41,10 @@ export default function AppLayout() {
           top: 8,
           left: 8,
           zIndex: 'tooltip', // above the sticky header
+          // Never wider than the screen, even while hidden above it (it would make the page
+          // scroll sideways on a 320 px screen): long enough text wraps instead.
+          maxWidth: 'calc(100vw - 16px)',
+          whiteSpace: 'normal',
           transform: 'translateY(-200%)',
           '&:focus': { transform: 'none' },
         }}
