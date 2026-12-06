@@ -37,6 +37,12 @@ export default function AppLayout() {
       <Button
         variant="outlined"
         href="#main-content"
+        // Move focus without changing the URL: following "#main-content" adds a history entry
+        // that loses the page's navigation state, so "Back to Pokédex" forgot the search.
+        onClick={(event) => {
+          event.preventDefault();
+          mainRef.current?.focus();
+        }}
         sx={{
           position: 'absolute',
           top: 8,
