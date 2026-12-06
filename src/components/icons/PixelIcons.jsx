@@ -60,3 +60,12 @@ export function PixelEmptyTeamIcon(props) {
     </SvgIcon>
   );
 }
+
+// A stepped pixel ▼ for the type select (pokedex-desktop.png): 14 × 8.
+export function PixelArrowDownIcon(props) {
+  return (
+    <SvgIcon viewBox="0 0 14 8" shapeRendering="crispEdges" {...props}>
+      <path d="M0 0h14v2h-2v2h-2v2h-2v2H6V6H4V4H2V2H0z" />
+    </SvgIcon>
+  );
+}

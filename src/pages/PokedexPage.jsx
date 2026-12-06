@@ -8,12 +8,14 @@ import { PixelSearchIcon } from '../components/icons/PixelIcons.jsx';
 import Panel from '../components/layout/Panel.jsx';
 import PokemonGrid from '../components/pokemon/PokemonGrid.jsx';
 import SearchBar from '../components/pokemon/SearchBar.jsx';
+import TypeFilter from '../components/pokemon/TypeFilter.jsx';
 import TeamFullNotice from '../components/team/TeamFullNotice.jsx';
 import { useDebounce } from '../hooks/useDebounce.js';
 import { useFeedback } from '../hooks/useFeedback.js';
-import { usePokemonIndex } from '../hooks/usePokemon.js';
+import { isType } from '../data/types.js';
+import { usePokemonIndex, usePokemonNamesOfType } from '../hooks/usePokemon.js';
 import { useTeam } from '../hooks/useTeam.js';
-import { formatNumber } from '../utils/format.js';
+import { formatName, formatNumber } from '../utils/format.js';
 import { isValidSearch, matchesQuery, normalizeQuery, paginate } from '../utils/search.js';
 
 // Cards per page: 12 fills 4 rows of 3 on desktop and 6 rows of 2 on phones (plan.md §11).
@@ -92,9 +94,37 @@ export default function PokedexPage() {
     searchInputRef.current?.focus();
   }
 
-  // Filter the 1,025 names by ?q= (only recalculated when the list or the query changes).
+  // ---- Type filter (S1) ----------------------------------------------------
+  // ?type= picks one of the 18 types. Anything else (e.g. ?type=banana) is ignored,
+  // the same way a bad ?page= is corrected.
+  const rawType = searchParams.get('type') ?? '';
+  const type = isType(rawType) ? rawType : '';
+  const typeLabel = type ? `${formatName(type)}-type ` : ''; // "Fire-type "
+  // The names of that type's Pokémon, as a Set: one /type/{name} request, cached.
+  const typeList = usePokemonNamesOfType(type);
+
+  // A new type starts again at page 1 and keeps the search. Unlike typing, picking a type
+  // is a deliberate choice, so it gets its own history entry: Back returns to the last type.
+  function handleTypeChange(newType) {
+    setSearchParams((params) => {
+      const next = new URLSearchParams(params);
+      if (newType) next.set('type', newType);
+      else next.delete('type');
+      next.delete('page');
+      return next;
+    });
+  }
+
+  // The grid needs the name index AND, when a type is chosen, that type's list.
+  const listStatus = status !== 'success' ? status : type && typeList.status !== 'success' ? typeList.status : 'success';
+
+  // Filter the 1,025 names by ?q= and ?type= (only recalculated when one of them changes).
   const query = normalizeQuery(urlQuery);
-  const results = useMemo(() => entries.filter((entry) => matchesQuery(entry, query)), [entries, query]);
+  const typeNames = typeList.names;
+  const results = useMemo(
+    () => entries.filter((entry) => matchesQuery(entry, query) && (typeNames === null || typeNames.has(entry.name))),
+    [entries, query, typeNames],
+  );
 
   // ---- Pagination ----------------------------------------------------------
   // ?page= can be anything someone typed, so paginate() corrects it.
@@ -127,10 +157,21 @@ export default function PokedexPage() {
     });
   }
 
-  const noResults = status === 'success' && results.length === 0;
+  const noResults = listStatus === 'success' && results.length === 0;
   const resultsText = noResults
-    ? `No results for "${urlQuery}"` // short: the empty-state panel below has the full message
-    : `Showing ${formatNumber(start)}–${formatNumber(end)} of ${formatNumber(results.length)} Pokémon`;
+    ? `No ${typeLabel}results for "${urlQuery}"` // short: the empty-state panel below has the full message
+    : `Showing ${formatNumber(start)}–${formatNumber(end)} of ${formatNumber(results.length)} ${typeLabel}Pokémon`;
+
+  // What the heading area says while a list is loading or has failed.
+  const indexFailed = status === 'error';
+  const statusText =
+    listStatus === 'error'
+      ? indexFailed
+        ? 'The Pokédex is unavailable right now.'
+        : `The ${typeLabel}list is unavailable right now.`
+      : status !== 'success'
+        ? 'Loading the Pokédex…'
+        : `Loading ${typeLabel}Pokémon…`;
 
   return (
     <>
@@ -147,10 +188,22 @@ export default function PokedexPage() {
           }
         >
           <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2, p: 2.5 }}>
-            {/* The type filter (S1, Day 4) goes beside the search box. */}
-            <SearchBar value={searchText} onChange={setSearchText} onClear={clearSearch} inputRef={searchInputRef} />
+            {/* Search and type side by side from 600 px, stacked on phones (as in the design). */}
+            <Box
+              sx={{
+                display: 'flex',
+                flexDirection: { xs: 'column', sm: 'row' },
+                alignItems: { sm: 'flex-start' },
+                gap: { xs: 2, sm: 2.5 },
+              }}
+            >
+              <Box sx={{ flex: 1, minWidth: 0 }}>
+                <SearchBar value={searchText} onChange={setSearchText} onClear={clearSearch} inputRef={searchInputRef} />
+              </Box>
+              <TypeFilter value={type} onChange={handleTypeChange} />
+            </Box>
 
-            {status === 'success' ? (
+            {listStatus === 'success' ? (
               <Typography
                 ref={headingRef}
                 tabIndex={-1} // focusable by code (after a page change), not by Tab
@@ -162,9 +215,7 @@ export default function PokedexPage() {
                 {resultsText}
               </Typography>
             ) : (
-              <Typography sx={{ color: 'text.secondary' }}>
-                {status === 'error' ? 'The Pokédex is unavailable right now.' : 'Loading the Pokédex…'}
-              </Typography>
+              <Typography sx={{ color: 'text.secondary' }}>{statusText}</Typography>
             )}
           </Box>
         </Panel>
@@ -172,29 +223,44 @@ export default function PokedexPage() {
         {/* Explains why every Add button is disabled (testing.md E8). */}
         {isFull && <TeamFullNotice />}
 
-        {status === 'loading' && <PokemonGrid loadingCount={PAGE_SIZE} />}
-        {status === 'error' && (
+        {listStatus === 'loading' && <PokemonGrid loadingCount={PAGE_SIZE} />}
+        {listStatus === 'error' && (
           <ErrorState
-            message="We couldn't load the Pokédex. Check your connection and try again."
-            onRetry={retry}
+            message={
+              indexFailed
+                ? "We couldn't load the Pokédex. Check your connection and try again."
+                : `We couldn't load the list of ${typeLabel}Pokémon. Check your connection and try again.`
+            }
+            onRetry={indexFailed ? retry : typeList.retry}
           />
         )}
         {noResults && (
           <EmptyState
             icon={<PixelSearchIcon sx={{ fontSize: 42 }} />}
-            title={`No Pokémon match "${urlQuery}"`}
+            title={`No ${typeLabel}Pokémon match "${urlQuery}"`}
             titleComponent="h3" // it takes the grid's place, under the results heading (h2)
-            message='Try part of a name, such as "char", or a number from 1 to 1,025.'
+            message={
+              type
+                ? 'Try another search, or look in all types.'
+                : 'Try part of a name, such as "char", or a number from 1 to 1,025.'
+            }
             action={
-              <Button variant="outlined" onClick={clearSearch}>
-                Clear search
-              </Button>
+              <Box sx={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: 1.5 }}>
+                <Button variant="outlined" onClick={clearSearch}>
+                  Clear search
+                </Button>
+                {type && (
+                  <Button variant="outlined" onClick={() => handleTypeChange('')}>
+                    Show all types
+                  </Button>
+                )}
+              </Box>
             }
           />
         )}
-        {status === 'success' && !noResults && <PokemonGrid entries={pageItems} onTeamChange={showFeedback} />}
+        {listStatus === 'success' && !noResults && <PokemonGrid entries={pageItems} onTeamChange={showFeedback} />}
 
-        {status === 'success' && pageCount > 1 && (
+        {listStatus === 'success' && pageCount > 1 && (
           <Pagination
             count={pageCount}
             page={page}

@@ -1,12 +1,10 @@
 import typeChart from '../data/typeChart.json';
+import { TYPES } from '../data/types.js';
 import { STATS } from './stats.js';
 
 // The team summary's numbers, worked out from the members and the bundled type chart.
 // Pure functions: the same members always give the same result, nothing is fetched or
 // stored, so the summary is simply recalculated whenever the team changes (plan.md §5).
-
-// The 18 battle types, in the chart's (the games') order.
-export const TYPES = Object.keys(typeChart);
 
 // How many members have each type: { fire: 1, flying: 2, water: 1 } (keys in A–Z order).
 export function getTypeCounts(members) {

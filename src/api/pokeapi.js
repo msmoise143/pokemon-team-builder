@@ -31,6 +31,15 @@ export function toIndexEntries(json) {
     .filter(({ id }) => id !== null && id < FIRST_ALTERNATE_FORM_ID);
 }
 
+// A /type/{name} response → the names of its Pokémon, default forms only (as in the index).
+// e.g. /type/fire lists 109 Pokémon, 81 of them default forms.
+export function toTypeMemberNames(json) {
+  return json.pokemon
+    .map(({ pokemon }) => ({ id: parseIdFromUrl(pokemon.url), name: pokemon.name }))
+    .filter(({ id }) => id !== null && id < FIRST_ALTERNATE_FORM_ID)
+    .map(({ name }) => name);
+}
+
 // PokéAPI's stat names → our camelCase keys.
 const STAT_KEYS = {
   hp: 'hp',

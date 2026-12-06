@@ -32,7 +32,7 @@ export default function TeamFullNotice() {
         alignItems: 'center',
         gap: 1.75,
         px: 2.25,
-        bgcolor: '#FFF1BD',
+        bgcolor: colors.highlight,
         color: 'text.primary',
         '& .MuiAlert-icon': { m: 0, p: 0, opacity: 1 },
       }}

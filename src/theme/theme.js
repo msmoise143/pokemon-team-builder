@@ -18,6 +18,7 @@ export const colors = {
   red: '#C41212', // main actions ("Add to team")
   yellow: '#E8B800', // active and selected ("Save name", current page)
   badge: '#FFD23F', // "On team" badge
+  highlight: '#FFF1BD', // pale yellow: the team-full notice, the selected menu option
   grass: '#7DAC72', // page background
 };
 
@@ -365,6 +366,24 @@ theme = createTheme(theme, {
 
     // Loading placeholders: the design's pale blue blocks, square, and still for users
     // who ask their system for less motion.
+    // Selects (the Pokédex's TYPE filter): as tall as a text field. MUI sets the select's
+    // height with a more specific selector, so this uses the same one to win.
+    MuiSelect: {
+      styleOverrides: {
+        select: {
+          '&.MuiSelect-select': { height: 48, minHeight: 0, display: 'flex', alignItems: 'center', paddingTop: 0, paddingBottom: 0 },
+        },
+      },
+    },
+    // Options in a select's menu: the chosen one in pale yellow (instead of a tint of red).
+    MuiMenuItem: {
+      styleOverrides: {
+        root: {
+          '&.Mui-selected, &.Mui-selected:hover, &.Mui-selected.Mui-focusVisible': { backgroundColor: colors.highlight },
+        },
+      },
+    },
+
     // Dialogs (states.png): the page dims behind ink at 72 % (measured on the design),
     // and the window is a square pixel panel, like every Paper.
     MuiDialog: {
