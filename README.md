@@ -30,7 +30,7 @@ Planning a team usually means opening six wiki tabs and working out type matchup
 |---|---|
 | UI | React 19, Material UI 9 (custom pixel-art theme), Pixel Operator font (bundled) |
 | Routing | React Router 8 (declarative mode) |
-| Build | Vite 8, with the React Compiler (automatic memoisation) |
+| Build | Vite 8, with the React Compiler (automatic memoisation); each page is its own file, loaded when first needed |
 | Tests | Vitest (132 unit tests) |
 | Language | JavaScript (ES modules) |
 

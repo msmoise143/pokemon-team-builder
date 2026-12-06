@@ -1,7 +1,7 @@
-import { Box, Button, Container } from '@mui/material';
-import { useEffect, useEffectEvent, useRef } from 'react';
+import { Box, Button, Container, Typography } from '@mui/material';
+import { Suspense, useEffect, useEffectEvent, useRef } from 'react';
 import { Outlet, useLocation, useNavigationType } from 'react-router';
-import { colors, pixelOutline } from '../../theme/theme.js';
+import { colors, pixelOutline, visuallyHidden } from '../../theme/theme.js';
 import AppFooter from './AppFooter.jsx';
 import AppHeader from './AppHeader.jsx';
 
@@ -73,7 +73,17 @@ export default function AppLayout() {
             '&:focus': { outline: 'none' }, // <main> isn't interactive, so no focus ring
           }}
         >
-          <Outlet />
+          {/* Pages are loaded on demand (App.jsx). Until a page's file arrives (usually a
+              moment), screen readers hear "Loading page…"; the header and footer stay. */}
+          <Suspense
+            fallback={
+              <Typography role="status" sx={visuallyHidden}>
+                Loading page…
+              </Typography>
+            }
+          >
+            <Outlet />
+          </Suspense>
         </Container>
       </Box>
 

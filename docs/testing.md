@@ -79,6 +79,8 @@ Command: `npm run test:run`
 | `/team` (with members) | 100 | 100 | 84 | SEO 92 (`robots.txt`). |
 | `/nope` | 100 | 100 | 91 | SEO 91 (`robots.txt`). |
 
+**After code splitting** (step 4.10, averages of two runs): Performance on `/` 86 → 88 and on `/pokemon/charizard` 80 → 82, with 50–90 ms less blocking; the detail page's largest paint (the artwork image, 3.5 s) is unchanged.
+
 **SEO** was 91–92 on every page because there was no `robots.txt` (the server answered with `index.html`). After adding `public/robots.txt` (step 4.6): **SEO 100** on all four pages, Accessibility still 100.
 
 Also checked with axe-core 4.14 (the engine behind Lighthouse's accessibility audits) in Firefox: no violations on 10 page states (including both dialogs, an empty search and an empty team), in day and night mode.
