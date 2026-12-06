@@ -2,7 +2,7 @@
 
 A responsive React app, with a retro pixel-art look, for browsing the Pokédex and planning a team of up to six Pokémon. A live summary shows the team's types, shared weaknesses, offensive coverage and total stats.
 
-<!-- TODO (Day 4): add a screenshot once docs/screenshots/ exists:
+<!-- TODO (step 4.9): add the screenshot once docs/screenshots/ exists:
 ![Team page with summary on desktop](docs/screenshots/team-desktop.png)
 -->
 
@@ -12,18 +12,17 @@ Planning a team usually means opening six wiki tabs and working out type matchup
 
 ## Main features
 
-<!-- TODO (Day 4): tick only what is really finished; move unfinished items to "Known limitations". -->
-
-- **Pokédex:** browse every Pokémon species (default forms) as cards, 12 per page, with the page number kept in the URL.
-- **Search** by name (partial, case-insensitive) or Pokédex number, debounced and kept in the URL.
-- **Detail page** with artwork, types, abilities (hidden ability marked), height, weight and base stats.
-- **Team builder:** add or remove Pokémon from cards or detail pages, with a six-member limit and no duplicates.
-- **Team page:** team name and member nicknames (validated forms), plus clearing the team with confirmation.
-- **Team summary:** types and shared types, weaknesses, super-effective coverage, and stat totals.
+- **Pokédex:** browse all 1,025 Pokémon species (default forms) as cards with their types and base stats, 12 per page, with the page number kept in the URL.
+- **Search** by name (partial, case-insensitive, accents ignored) or Pokédex number (`25` or `#025`), debounced and kept in the URL. Invalid characters get a clear message instead of an empty list.
+- **Type filter:** show only one of the 18 types, combined with the search, kept in the URL (`?type=fire`).
+- **Detail page** with the official artwork (with a **Normal / Shiny** switch), types, abilities (hidden ability marked), height, weight and base stats.
+- **Team builder:** add or remove Pokémon from cards or detail pages, with a six-member limit and no duplicates. The header shows the team size ("TEAM 2/6").
+- **Team page:** team name and member nicknames (validated forms), empty slots that link to the Pokédex, and clearing the team with confirmation.
+- **Team summary:** types and shared types, weaknesses, super-effective coverage, and stat totals with the average.
 - **Saved automatically:** the team is stored in `localStorage` and survives reloads.
-- **Clear states** for loading (skeletons), empty results, success (snackbars) and errors (with Retry).
-- **Accessible and responsive:** keyboard-friendly, labelled controls, from 360 px phones to desktops.
-- *(if finished)* Type filter · shiny artwork toggle · dark mode.
+- **Night mode:** a day and a night palette from the design (with a starry background). It follows the device's dark-mode setting until you press the moon/sun button, and remembers your choice.
+- **Clear states** for loading (skeletons), empty results, success (snackbars), errors (with Retry) and pictures that fail to load (a placeholder).
+- **Accessible and responsive:** usable with the keyboard alone, labelled controls, Lighthouse accessibility score 100, from 320 px phones to desktops and at 200–400 % zoom.
 
 ## Tech stack
 
@@ -32,7 +31,7 @@ Planning a team usually means opening six wiki tabs and working out type matchup
 | UI | React 19, Material UI 9 (custom pixel-art theme), Pixel Operator font (bundled) |
 | Routing | React Router 8 (declarative mode) |
 | Build | Vite 8, with the React Compiler (automatic memoisation) |
-| Tests | Vitest |
+| Tests | Vitest (132 unit tests) |
 | Language | JavaScript (ES modules) |
 
 ## Getting started
@@ -45,7 +44,7 @@ Planning a team usually means opening six wiki tabs and working out type matchup
 ### Install and run
 
 ```bash
-git clone https://github.com/<your-username>/pokemon-team-builder.git
+git clone https://github.com/msmoise143/pokemon-team-builder.git
 cd pokemon-team-builder
 npm install
 npm run dev
@@ -71,24 +70,25 @@ No environment variables are needed, because PokéAPI requires no API key. That'
 - **[PokéAPI](https://pokeapi.co/)** (the only external API):
   - `GET /pokemon?limit=100000`: the name index, loaded once and filtered to default forms
   - `GET /pokemon/{name}`: details, loaded only for the cards on screen and for the detail page
-  - <!-- TODO: keep if S1 is done --> `GET /type/{type}`: Pokémon of one type, for the type filter
+  - `GET /type/{type}`: the Pokémon of one type, for the type filter (loaded when a type is chosen)
   - Responses are cached in memory for the session, so pages you've already visited don't trigger new requests.
-- **Bundled JSON:** `src/data/typeChart.json` holds the 18 × 18 type-effectiveness chart (read-only reference data).
+- **Bundled JSON:** `src/data/typeChart.json` holds the 18 × 18 type-effectiveness chart (read-only reference data, generated once from PokéAPI's `/type` data).
 - **`localStorage`:** the key `pokemon-team-builder:team` stores the team name, members and nicknames. Invalid or corrupted data is ignored, and the app starts with an empty team.
 
 ## Project structure
 
 ```text
 src/
-├── api/          PokéAPI URLs, fetch wrapper with cache, data transforms
-├── assets/       Bundled font files and background images
+├── api/          PokéAPI URLs, fetch wrapper with cache, data transforms + tests
+├── assets/       Bundled font files and the day and night background images
 ├── components/   Reusable UI (feedback/, layout/, pokemon/, team/)
 ├── context/      Team context, provider and reducer
-├── data/         Bundled type chart JSON
+├── data/         Bundled type chart JSON and the list of the 18 types + tests
 ├── hooks/        useFetch, usePokemon, useDebounce, useFeedback, useLocalStorageReducer, useTeam
 ├── pages/        Route-level screens (Pokédex, detail, team, 404)
-├── theme/        MUI theme and type colours
-└── utils/        Pure helpers (search, validation, storage, team summary) + tests
+├── theme/        MUI theme (day and night colour schemes) and type colours
+└── utils/        Pure helpers (search, formatting, validation, storage, team summary) + tests
+public/           Favicon and robots.txt
 docs/             Plan, roadmap, test run sheet, wireframes, design mockups, screenshots
 ```
 
@@ -96,26 +96,25 @@ Routes: `/` (Pokédex) · `/pokemon/:name` (detail) · `/team` (team) · `*` (no
 
 ## Accessibility
 
-<!-- TODO (Day 4): confirm and add Lighthouse scores from docs/testing.md -->
+**Lighthouse (mobile, production build):** Accessibility **100** and Best Practices **100** on `/`, `/pokemon/charizard`, `/team` and the 404 page; SEO 100. axe-core finds no violations on 10 page states, by day and by night. Details in [`docs/testing.md`](docs/testing.md).
 
 - Semantic landmarks, one `h1` per page and a "Skip to main content" link
-- Fully usable with the keyboard, with visible focus
-- Labelled inputs and icon buttons; validation messages connected to their fields
-- Text contrast of at least 4.5 : 1, including on type labels; types are never shown by colour alone
-- Search results count announced to screen readers
+- Fully usable with the keyboard, with a visible focus ring. Focus moves on purpose: to the new page after a link, to the results after a page change, and back to the right button when a dialog closes.
+- Labelled inputs and icon buttons; validation messages connected to their fields (`aria-describedby`, `aria-invalid`)
+- Text contrast of at least 4.5 : 1 in both day and night mode, including on type labels; types are never shown by colour alone
+- Cards are read as their name (one link per card) with the stats as normal text; search results and changes to the team are announced to screen readers
+- Respects "reduce motion" (no skeleton animation) and works at 320 px wide (400 % zoom) without scrolling sideways
 
 ## Testing
 
-- **Automated:** `npm run test:run` runs Vitest unit tests for the team reducer, search helpers, formatting, validation, safe storage, the bundled type chart and the team summary maths.
-- **Manual:** user journeys and edge cases are recorded in [`docs/testing.md`](docs/testing.md).
+- **Automated:** `npm run test:run` runs 132 Vitest unit tests in 8 files: the team reducer (including immutability), search and pagination, formatting, validation, safe storage, the PokéAPI transforms, the bundled type chart and the team summary maths.
+- **Manual:** 4 user journeys and 20 edge cases, run on the production build on 6 Dec, all passing. Results, Lighthouse scores and the bugs found and fixed are in [`docs/testing.md`](docs/testing.md).
 
 ## Known limitations
 
-<!-- TODO (Day 4): review, then add anything you found while testing. -->
-
-- Needs an internet connection to load Pokémon data. A saved team still displays without it, but its images may not.
+- Needs an internet connection to load Pokémon data. A saved team still displays without it, with placeholders instead of its pictures.
 - Only default forms are listed. Mega Evolutions and regional forms aren't separate entries.
-- Some names are formatted automatically from API names (for example `mr-mime` becomes "Mr Mime"), so punctuation can differ from the official spelling.
+- Names are formatted automatically from PokéAPI's names (for example `mr-mime` becomes "Mr Mime"), so punctuation can differ from the official spelling. About 36 Pokémon also keep the form in their name, such as "Deoxys Normal", "Giratina Altered" or "Maushold Family Of Four", because that's how PokéAPI names their default form.
 - The type chart reflects current-generation matchups. Older-generation differences aren't modelled.
 - One team per browser. Teams aren't synced between devices or browsers.
 - No battle simulation, moves, ability effects, held items or EVs/IVs (out of scope). "Hits super-effectively" is worked out from the members' own types, not from their moves.
