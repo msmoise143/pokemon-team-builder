@@ -9,7 +9,9 @@ import App from './App.jsx';
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
-    <ThemeProvider theme={theme}>
+    {/* noSsr: read the saved day/night choice on the very first render (this app only runs in
+        the browser), so the page never flashes in the wrong colours. */}
+    <ThemeProvider theme={theme} noSsr disableTransitionOnChange>
       <CssBaseline />
       <BrowserRouter>
         {/* The team is available on every page (header, cards, detail page, team page). */}

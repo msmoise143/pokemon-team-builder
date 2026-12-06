@@ -153,7 +153,7 @@ const headSx = {
   letterSpacing: '1px',
 };
 const valueSx = { border: 0, px: 0.5, py: 1.5, textAlign: 'center', fontSize: '2rem', lineHeight: 1.125, fontWeight: 700 };
-const totalSx = { bgcolor: colors.badge };
+const totalSx = { bgcolor: colors.badge, color: colors.ink }; // dark text on yellow, day and night
 
 // From 900 px: one row, HP … Speed, Total (yellow), Average (team-desktop.png).
 function StatTotalsRow({ summary, average }) {
@@ -220,10 +220,11 @@ function StatTotalsList({ summary, average }) {
       <TableBody>
         {rows.map((row) => (
           <TableRow key={row.key} sx={row.sx}>
-            <TableCell component="th" scope="row" sx={{ ...listCellSx, fontWeight: 700, pl: row.sx ? 1 : 0 }}>
+            {/* The Total row's cells take its dark text (a cell sets its own colour otherwise). */}
+            <TableCell component="th" scope="row" sx={{ ...listCellSx, fontWeight: 700, pl: row.sx ? 1 : 0, ...(row.sx && { color: 'inherit' }) }}>
               {row.label}
             </TableCell>
-            <TableCell sx={{ ...listCellSx, fontWeight: 700, textAlign: 'right', pr: row.sx ? 1 : 0 }}>
+            <TableCell sx={{ ...listCellSx, fontWeight: 700, textAlign: 'right', pr: row.sx ? 1 : 0, ...(row.sx && { color: 'inherit' }) }}>
               {formatNumber(row.value)}
             </TableCell>
           </TableRow>

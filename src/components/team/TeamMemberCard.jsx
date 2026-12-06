@@ -1,7 +1,7 @@
 import { Box, Button, Card, CardActionArea, CardActions, Typography, useMediaQuery } from '@mui/material';
 import { useId } from 'react';
 import { Link as RouterLink } from 'react-router';
-import { scanlines } from '../../theme/theme.js';
+import { colors, scanlines } from '../../theme/theme.js';
 import { typeColor, typeTextColor } from '../../theme/typeColors.js';
 import { formatMemberName } from '../../utils/format.js';
 import { CardSprite, CardStats } from '../pokemon/CardParts.jsx';
@@ -52,7 +52,7 @@ export default function TeamMemberCard({ member, onRemove, onEditNickname }) {
           variant="outlined"
           aria-label={`Remove ${name} from team`}
           onClick={() => onRemove(member)}
-          sx={{ color: 'primary.main' }} // red text: this one takes something away
+          sx={{ color: colors.warn }} // red text: this one takes something away (lighter red at night)
         >
           Remove
         </Button>

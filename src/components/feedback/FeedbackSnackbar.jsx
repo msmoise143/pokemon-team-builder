@@ -28,11 +28,11 @@ export default function FeedbackSnackbar({ open, message, id, onClose }) {
         slots={{ closeIcon: PixelCloseIcon }}
         sx={{
           alignItems: 'center',
-          bgcolor: colors.ink,
+          bgcolor: colors.bar,
           color: colors.cream,
           fontWeight: 700,
           // On ink, use the darker outline and a cream focus ring (like the header).
-          '--pixel-outline': colors.inkDark,
+          '--pixel-outline': colors.barEdge,
           '--focus-ring': colors.cream,
           '& .MuiAlert-icon': { opacity: 1, py: 0 },
           '& .MuiAlert-action .MuiIconButton-root': { width: 44, height: 44, borderRadius: 0, color: colors.cream },

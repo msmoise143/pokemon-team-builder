@@ -6,9 +6,9 @@ export default function AppFooter() {
     <Box
       component="footer"
       sx={{
-        bgcolor: colors.ink,
+        bgcolor: colors.bar,
         color: colors.cream,
-        borderTop: `4px solid ${colors.inkDark}`,
+        borderTop: `4px solid ${colors.barEdge}`,
         px: 3,
         py: 2.25,
         textAlign: 'center',

@@ -2,6 +2,7 @@ import { AppBar, Box, Button, Toolbar, Typography } from '@mui/material';
 import { Link as RouterLink, NavLink, useMatch } from 'react-router';
 import { MAX_TEAM_SIZE } from '../../context/teamReducer.js';
 import { useTeam } from '../../hooks/useTeam.js';
+import ColorModeButton from './ColorModeButton.jsx';
 import { buttonFace, buttonFaces, colors, scanlines } from '../../theme/theme.js';
 
 // Nav buttons: cream, and yellow for the section you're in (the "active" class).
@@ -41,13 +42,13 @@ export default function AppHeader() {
       position="sticky"
       color="transparent"
       sx={{
-        bgcolor: colors.ink,
+        bgcolor: colors.bar,
         color: colors.cream,
         backgroundImage: scanlines(0.05),
-        borderBottom: `4px solid ${colors.inkDark}`,
+        borderBottom: `4px solid ${colors.barEdge}`,
         boxShadow: 'none', // no pixel outline around the bar itself
         // On ink, an ink outline or focus ring would be invisible: recolour them for everything inside.
-        '--pixel-outline': colors.inkDark,
+        '--pixel-outline': colors.barEdge,
         '--focus-ring': colors.cream,
       }}
     >
@@ -75,34 +76,49 @@ export default function AppHeader() {
           Pokémon Team Builder
         </Typography>
 
+        {/* Below 800 px (no brand): nav on the left, the day/night button on the far right.
+            From 800 px: both together on the right, after the brand (as in the design). */}
         <Box
-          component="nav"
-          aria-label="Main"
-          sx={{ display: 'flex', gap: { xs: 1.25, sm: 1.5 } }}
+          sx={{
+            flex: 1,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: { xs: 1.25, sm: 1.5 },
+            '@media (min-width: 800px)': { flex: 'none' },
+          }}
         >
-          <Button
-            variant="outlined"
-            component={NavLink}
-            to="/"
-            end
-            className={onDetailPage ? 'active' : undefined}
-            sx={navButtonSx}
+          <Box
+            component="nav"
+            aria-label="Main"
+            sx={{ display: 'flex', gap: { xs: 1.25, sm: 1.5 } }}
           >
-            Pokédex
-          </Button>
-          <Button
-            variant="outlined"
-            component={NavLink}
-            to="/team"
-            // Screen readers hear "Team, 2 of 6 members" instead of "Team 2 slash 6".
-            aria-label={`Team, ${count} of ${MAX_TEAM_SIZE} members`}
-            sx={navButtonSx}
-          >
-            Team
-            <Box component="span" sx={countSx}>
-              {count}/{MAX_TEAM_SIZE}
-            </Box>
-          </Button>
+            <Button
+              variant="outlined"
+              component={NavLink}
+              to="/"
+              end
+              className={onDetailPage ? 'active' : undefined}
+              sx={navButtonSx}
+            >
+              Pokédex
+            </Button>
+            <Button
+              variant="outlined"
+              component={NavLink}
+              to="/team"
+              // Screen readers hear "Team, 2 of 6 members" instead of "Team 2 slash 6".
+              aria-label={`Team, ${count} of ${MAX_TEAM_SIZE} members`}
+              sx={navButtonSx}
+            >
+              Team
+              <Box component="span" sx={countSx}>
+                {count}/{MAX_TEAM_SIZE}
+              </Box>
+            </Button>
+          </Box>
+          {/* Not a link, so outside the navigation landmark. */}
+          <ColorModeButton />
         </Box>
       </Toolbar>
     </AppBar>

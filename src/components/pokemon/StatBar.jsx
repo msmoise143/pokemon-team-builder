@@ -1,10 +1,10 @@
 import { Box, LinearProgress, Typography } from '@mui/material';
-import { pixelOutline } from '../../theme/theme.js';
+import { colors, pixelOutline } from '../../theme/theme.js';
 import { MAX_BASE_STAT, statTier } from '../../utils/stats.js';
 
 // The design's stat bar, styled like the HP bar in the handheld games: a dark pill with a
 // short yellow label, a white-rimmed track, and a two-tone fill coloured by value.
-const PILL = '#3F4456';
+const PILL = colors.pill; // dark grey by day, darker navy at night
 const TRACK = '#5D6274';
 const FILL = {
   high: { highlight: '#70F8A8', main: '#48C878' }, // green, 90+

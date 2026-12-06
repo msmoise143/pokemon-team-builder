@@ -58,8 +58,8 @@ export default function ArtworkPanel({ pokemon }) {
               justifyContent: 'center',
               width: 200,
               height: 200,
-              border: '2px dashed #7380B0',
-              color: colors.inkMuted,
+              border: `2px dashed ${colors.dashedEdge}`,
+              color: colors.textMuted,
               fontWeight: 700,
             }}
           >

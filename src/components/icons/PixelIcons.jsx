@@ -69,3 +69,21 @@ export function PixelArrowDownIcon(props) {
     </SvgIcon>
   );
 }
+
+// The header's night-mode button (from the design): a pixel moon by day…
+export function PixelMoonIcon(props) {
+  return (
+    <SvgIcon viewBox="0 0 12 12" shapeRendering="crispEdges" {...props}>
+      <path d="M4 1h6v1H4zM3 2h5v1H3zM2 3h5v1H2zM2 4h4v1H2zM1 5h5v2H1zM2 7h4v1H2zM2 8h5v1H2zM3 9h5v1H3zM4 10h6v1H4z" />
+    </SvgIcon>
+  );
+}
+
+// …and a pixel sun at night.
+export function PixelSunIcon(props) {
+  return (
+    <SvgIcon viewBox="0 0 12 12" shapeRendering="crispEdges" {...props}>
+      <path d="M5 0h2v2H5zM5 10h2v2H5zM0 5h2v2H0zM10 5h2v2h-2zM1 1h2v2H1zM9 1h2v2H9zM1 9h2v2H1zM9 9h2v2H9zM4 3h4v1H4zM3 4h6v4H3zM4 8h4v1H4z" />
+    </SvgIcon>
+  );
+}

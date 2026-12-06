@@ -15,7 +15,7 @@ import TeamSummary from '../components/team/TeamSummary.jsx';
 import { MAX_TEAM_SIZE } from '../context/teamReducer.js';
 import { useFeedback } from '../hooks/useFeedback.js';
 import { useTeam } from '../hooks/useTeam.js';
-import { visuallyHidden } from '../theme/theme.js';
+import { colors, visuallyHidden } from '../theme/theme.js';
 import { formatMemberName } from '../utils/format.js';
 
 // The team page (team-desktop.png, team-mobile.png): the team panel, then all six slots
@@ -96,9 +96,10 @@ export default function TeamPage() {
         <Panel title="My team" titleComponent="h1">
           <Box sx={{ p: 2.5 }}>
             <TeamNameForm initialName={team.name} onSave={handleRename}>
-              {/* Only when there's something to clear. */}
+              {/* Only when there's something to clear. Red text: lighter red at night, so it
+                  stays readable on the navy button. */}
               {count > 0 && (
-                <Button variant="outlined" onClick={openClearDialog} sx={{ color: 'primary.main' }}>
+                <Button variant="outlined" onClick={openClearDialog} sx={{ color: colors.warn }}>
                   Clear team
                 </Button>
               )}

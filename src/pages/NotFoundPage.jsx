@@ -1,6 +1,7 @@
 import { Box, Button, Typography } from '@mui/material';
 import { Link as RouterLink, useLocation } from 'react-router';
 import Panel from '../components/layout/Panel.jsx';
+import { colors } from '../theme/theme.js';
 
 export default function NotFoundPage() {
   // The address the user tried to open, e.g. "/pokemn".
@@ -25,7 +26,7 @@ export default function NotFoundPage() {
           {/* Decoration only: the h1 already says it, so screen readers skip this. */}
           <Typography
             aria-hidden="true"
-            sx={{ fontSize: '8rem', lineHeight: 1, fontWeight: 700, letterSpacing: '8px', textShadow: '8px 8px 0 #B8C4E0' }}
+            sx={{ fontSize: '8rem', lineHeight: 1, fontWeight: 700, letterSpacing: '8px', textShadow: `8px 8px 0 ${colors.line}` }}
           >
             404
           </Typography>

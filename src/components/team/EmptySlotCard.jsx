@@ -17,9 +17,9 @@ export default function EmptySlotCard({ slot }) {
         justifyContent: 'center',
         gap: 1.75,
         p: 2,
-        bgcolor: '#F0F0EB',
-        border: '3px dashed #4F5C8C',
-        color: colors.inkMuted,
+        bgcolor: colors.slot,
+        border: `3px dashed ${colors.slotEdge}`,
+        color: colors.textMuted,
         textAlign: 'center',
       }}
     >

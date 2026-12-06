@@ -54,7 +54,7 @@ export default function AppLayout() {
             p: { xs: 1.5, sm: 3 },
             bgcolor: colors.column,
             // A 4 px ink outline outside, and a 4 px cream border inside.
-            boxShadow: `${pixelOutline(colors.ink, 4)}, inset 0 0 0 4px ${colors.cream}`,
+            boxShadow: `${pixelOutline(colors.ink, 4)}, inset 0 0 0 4px ${colors.columnInner}`,
             scrollMarginTop: 96, // don't scroll in under the sticky header
             '&:focus': { outline: 'none' }, // <main> isn't interactive, so no focus ring
           }}

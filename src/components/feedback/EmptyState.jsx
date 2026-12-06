@@ -20,7 +20,7 @@ export default function EmptyState({ icon, title, message, action, titleComponen
     >
       {icon && (
         // Decoration: the title says what happened.
-        <Box aria-hidden="true" sx={{ display: 'flex', color: colors.inkMuted }}>
+        <Box aria-hidden="true" sx={{ display: 'flex', color: colors.textMuted }}>
           {icon}
         </Box>
       )}
