@@ -1,5 +1,5 @@
 import { Box, Button, Container } from '@mui/material';
-import { useEffect, useEffectEvent } from 'react';
+import { useEffect, useEffectEvent, useRef } from 'react';
 import { Outlet, useLocation, useNavigationType } from 'react-router';
 import { colors, pixelOutline } from '../../theme/theme.js';
 import AppFooter from './AppFooter.jsx';
@@ -7,18 +7,27 @@ import AppHeader from './AppHeader.jsx';
 
 // The frame shared by every page. <Outlet /> is where the current page renders.
 export default function AppLayout() {
-  // Opening a new page starts at the top (a single-page app would otherwise keep the old
-  // scroll position). Not on Back/Forward ("POP"), where the browser restores the position.
-  // Only the path counts: changing ?q= or ?page= on the same page doesn't scroll.
+  // When a new page opens (only the path counts: ?q= or ?page= on the same page doesn't):
+  // - Scroll to the top (a single-page app would otherwise keep the old scroll position).
+  //   Not on Back/Forward ("POP"), where the browser restores the position.
+  // - Move keyboard focus to <main>. The link that was just clicked disappears with the old
+  //   page, so focus would otherwise fall back to <body>, and the next Tab would start from
+  //   wherever the browser decides. Now Tab continues into the new page's content, and screen
+  //   readers start reading there, as they would after a normal page load.
   const { pathname } = useLocation();
   const navigationType = useNavigationType();
+  const mainRef = useRef(null);
+  const lastPathname = useRef(pathname); // not on the first page load: nothing has moved yet
   // An effect event reads the latest navigation type without re-running the effect
   // when only the type changes (it does, e.g., while typing a search).
-  const scrollToTopIfNew = useEffectEvent(() => {
+  const onNewPage = useEffectEvent(() => {
     if (navigationType !== 'POP') window.scrollTo({ top: 0 });
+    mainRef.current?.focus({ preventScroll: true });
   });
   useEffect(() => {
-    scrollToTopIfNew();
+    if (pathname === lastPathname.current) return;
+    lastPathname.current = pathname;
+    onNewPage();
   }, [pathname]);
 
   return (
@@ -45,6 +54,7 @@ export default function AppLayout() {
       <Box sx={{ flex: 1, px: { xs: 1.25, sm: 3 }, pt: { xs: 2, sm: 5 }, pb: { xs: 2.5, sm: 6 } }}>
         <Container
           component="main"
+          ref={mainRef}
           id="main-content"
           tabIndex={-1} // lets the skip link move focus here
           maxWidth={false}

@@ -16,18 +16,30 @@ export const cardGridSx = {
   m: 0,
 };
 
-// The card's link (CardActionArea): it fills the card above the buttons. The title bar and
-// name inside it need className="card-title" and "card-name" for the design's hover effect.
-export const cardLinkSx = {
-  flex: 1,
+// "Stretched link" cards: only the NAME is a link, and an invisible ::after layer stretches it
+// over the whole card, so a click anywhere still opens the detail page. Everything else (badge,
+// chips, stats) stays plain text that screen readers can read, and the link's name is simply
+// the Pokémon's name. The buttons (cardActionsSx) sit above the layer.
+export const cardSx = {
+  position: 'relative', // the layer covers this box
+  overflow: 'visible', // MUI clips cards (for round corners); ours are square, and the focus ring goes outside
+  height: '100%',
   display: 'flex',
   flexDirection: 'column',
-  alignItems: 'stretch',
-  justifyContent: 'flex-start',
-  '& .MuiCardActionArea-focusHighlight': { display: 'none' }, // no Material grey tint
-  // The design's hover: a brighter title bar and an underlined name.
-  '&:hover .card-title': { filter: 'brightness(1.08)' },
-  '&:hover .card-name': { textDecoration: 'underline', textDecorationThickness: '2px' },
+  // The design's hover: a brighter title bar (and the link's own underline, below). An inset
+  // shadow instead of filter: brightness(), because a filter would trap the stretched layer.
+  '&:has(.card-link:hover) .card-title': { boxShadow: 'inset 0 0 0 999px rgba(255, 255, 255, 0.08)' },
+};
+
+// For the name's <Link className="card-link">.
+export const cardLinkSx = {
+  color: 'inherit',
+  textDecoration: 'none',
+  '&:hover': { textDecoration: 'underline', textDecorationThickness: '2px' },
+  '&::after': { content: '""', position: 'absolute', inset: 0, zIndex: 1 },
+  // The keyboard focus ring goes round the whole card (on the layer), not just the name.
+  '&:focus-visible': { outline: 'none' },
+  '&:focus-visible::after': { outline: `3px solid var(--focus-ring, ${colors.text})`, outlineOffset: 4 },
 };
 
 export const titleBarSx = {
@@ -72,6 +84,9 @@ export const totalRowSx = {
 };
 
 export const cardActionsSx = {
+  position: 'relative', // above the card's stretched link layer, so the buttons stay clickable
+  zIndex: 2,
+  mt: 'auto', // at the bottom of the card, even when the grid row is taller
   px: { xs: 1.25, sm: 1.75 },
   pt: 0.5,
   pb: 2,

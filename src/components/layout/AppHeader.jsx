@@ -3,7 +3,7 @@ import { Link as RouterLink, NavLink, useMatch } from 'react-router';
 import { MAX_TEAM_SIZE } from '../../context/teamReducer.js';
 import { useTeam } from '../../hooks/useTeam.js';
 import ColorModeButton from './ColorModeButton.jsx';
-import { buttonFace, buttonFaces, colors, scanlines } from '../../theme/theme.js';
+import { buttonFace, buttonFaces, colors, scanlines, visuallyHidden } from '../../theme/theme.js';
 
 // Nav buttons: cream, and yellow for the section you're in (the "active" class).
 const navButtonSx = {
@@ -107,13 +107,16 @@ export default function AppHeader() {
               variant="outlined"
               component={NavLink}
               to="/team"
-              // Screen readers hear "Team, 2 of 6 members" instead of "Team 2 slash 6".
-              aria-label={`Team, ${count} of ${MAX_TEAM_SIZE} members`}
               sx={navButtonSx}
             >
               Team
-              <Box component="span" sx={countSx}>
+              {/* Seen as "TEAM 2/6", heard as "Team, 2 of 6 members". The name is built from the
+                  text (no aria-label), so it contains the visible word "Team" (WCAG 2.5.3). */}
+              <Box component="span" aria-hidden="true" sx={countSx}>
                 {count}/{MAX_TEAM_SIZE}
+              </Box>
+              <Box component="span" sx={visuallyHidden}>
+                , {count} of {MAX_TEAM_SIZE} members
               </Box>
             </Button>
           </Box>
