@@ -4,7 +4,9 @@ import { fetchJson } from '../api/fetchJson.js';
 // Loads JSON from a URL and tracks its state for a component.
 // Returns { data, status, error, retry }, where status is 'idle' | 'loading' | 'success' | 'error'.
 // Pass url = null to load nothing (status 'idle').
-export function useFetch(url) {
+// `transform` (optional) turns the JSON into what the component needs; `data` is its result.
+// Pass a function defined outside the component, so it's the same one on every render.
+export function useFetch(url, transform) {
   // retry() bumps this number, which gives the request a new key and runs the effect again.
   const [attempt, setAttempt] = useState(0);
 
@@ -23,7 +25,7 @@ export function useFetch(url) {
     // the cleanup below sets this flag, and the late answer is ignored.
     let ignore = false;
 
-    fetchJson(url)
+    fetchJson(url, transform)
       .then((data) => {
         if (!ignore) setResult({ key: requestKey, data, error: null });
       })
@@ -34,7 +36,7 @@ export function useFetch(url) {
     return () => {
       ignore = true;
     };
-  }, [url, requestKey]);
+  }, [url, requestKey, transform]);
 
   // "Loading" is never stored: it's worked out. If our last result isn't for this request,
   // the answer hasn't arrived yet. (No setState at the start of the effect, so no extra render.)

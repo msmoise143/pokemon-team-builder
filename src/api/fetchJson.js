@@ -8,14 +8,20 @@ export class HttpError extends Error {
   }
 }
 
-// URL → the promise of its JSON, kept for the whole session (until the page reloads).
+// URL → the promise of its data, kept for the whole session (until the page reloads).
 // It lives outside React on purpose: every component shares it, and it survives re-renders.
 const cache = new Map();
 
-// Fetches a URL and parses its JSON, at most once per URL.
+// The default: keep the whole answer.
+const keepAsIs = (json) => json;
+
+// Fetches a URL, parses its JSON and passes it through `transform`, at most once per URL.
 // The cache holds the PROMISE, not the result, so two components asking for the same URL
 // at the same moment (or React StrictMode running an effect twice) share ONE request.
-export function fetchJson(url) {
+// Only the transformed data is kept: a Pokémon's full answer is 300–700 KB (mostly moves the
+// app never shows), so keeping those would use more and more memory while browsing.
+// (So a URL must always be read with the same transform. In this app, each one is.)
+export function fetchJson(url, transform = keepAsIs) {
   if (cache.has(url)) {
     return cache.get(url);
   }
@@ -28,6 +34,7 @@ export function fetchJson(url) {
       }
       return response.json();
     })
+    .then(transform)
     .catch((error) => {
       // Never keep a failure in the cache, so that Retry really tries again.
       cache.delete(url);
